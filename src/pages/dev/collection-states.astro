@@ -1,0 +1,226 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import CollectionBrowser from "@/components/collection/CollectionBrowser";
+import { ErrorBox, Spinner } from "@/components/collection/shared";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import type { Flashcard, FlashcardPage } from "@/types";
+
+// Dev-only kitchen sink for the collection's state matrix (visual gate). Fixed props, no Supabase: the cards are
+// interactive, but any save/delete/tag request fails (no session), which also shows the island's error state.
+// Outside dev the page answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the
+// no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const stamp = "2026-12-01T10:00:00.000Z";
+const cards: Flashcard[] = [
+  {
+    id: "dev-card-1",
+    word: "serendipity",
+    translation: "szczęśliwy traf",
+    additionalMeanings: ["przypadkowe odkrycie"],
+    exampleSentence: "Meeting her was pure serendipity.",
+    cefr: "C1",
+    tags: [
+      { id: "dev-tag-1", name: "emocje" },
+      { id: "dev-tag-2", name: "podróże" },
+    ],
+    mastered: true,
+    createdAt: stamp,
+    updatedAt: stamp,
+  },
+  {
+    id: "dev-card-2",
+    word: "to wander",
+    translation: "wędrować",
+    additionalMeanings: [],
+    exampleSentence: "",
+    cefr: null,
+    tags: [],
+    mastered: false,
+    createdAt: stamp,
+    updatedAt: stamp,
+  },
+];
+const fullPage: FlashcardPage = { cards, hasMore: true };
+const emptyPage: FlashcardPage = { cards: [], hasMore: false };
+const tagNames = ["emocje", "podróże"];
+
+// Static classes that reproduce what the components apply on :hover and :focus-visible, so both are visible
+// without a pointer or keyboard.
+const focusRing = "border-ring ring-ring/50 ring-3";
+const controls: { label: string; variant: "default" | "outline"; hover: string }[] = [
+  { label: "Zapisz", variant: "default", hover: "bg-primary/90" },
+  { label: "Edytuj", variant: "outline", hover: "bg-input/50" },
+];
+
+const matrix = [
+  { state: "default", outcome: "pokazany — kolekcja z dwiema kartami (CEFR, tagi, „Opanowane”) i „Pokaż więcej”" },
+  { state: "hover", outcome: "pokazany — statyczna klasa odpowiadająca :hover w tabeli kontrolek" },
+  { state: "focus-visible", outcome: "pokazany — statyczna klasa pierścienia (ring) na przycisku i polu tekstowym" },
+  {
+    state: "disabled",
+    outcome: "pokazany — przyciski w tabeli kontrolek; „Zapisz” w trybie edycji przy pustym słowie",
+  },
+  {
+    state: "error",
+    outcome: "pokazany — błąd odczytu strony, ErrorBox z ponowieniem, pole z aria-invalid",
+  },
+  { state: "empty", outcome: "pokazany — pusta kolekcja z dwoma przyciskami CTA" },
+  {
+    state: "loading",
+    outcome:
+      "pokazany — Spinner w przycisku (jak „Pokaż więcej” i zapis); pierwsze wczytanie N/A, bo strona jest renderowana w SSR",
+  },
+];
+---
+
+{enabled && (
+  <Layout title="Stany kolekcji — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany kolekcji</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz 7 stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Widoki kolekcji" class="mt-8">
+        <h2 class="text-xl font-semibold">Widoki</h2>
+        <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-muted-foreground text-sm font-medium">
+              Domyślny (2 karty, więcej do wczytania). Tryb edycji: kliknij „Edytuj” na karcie.
+            </figcaption>
+            <div class="bg-card text-card-foreground border-border w-full rounded-2xl border p-4 sm:p-8">
+              <CollectionBrowser initialPage={fullPage} tagNames={tagNames} client:load />
+            </div>
+          </figure>
+          <div class="flex flex-col gap-6">
+            <figure class="flex flex-col gap-2">
+              <figcaption class="text-muted-foreground text-sm font-medium">Pusty</figcaption>
+              <div class="bg-card text-card-foreground border-border w-full rounded-2xl border p-4 sm:p-8">
+                <CollectionBrowser initialPage={emptyPage} tagNames={[]} client:load />
+              </div>
+            </figure>
+            <figure class="flex flex-col gap-2">
+              <figcaption class="text-muted-foreground text-sm font-medium">
+                Błąd odczytu (jak w src/pages/collection.astro)
+              </figcaption>
+              <div class="bg-card text-card-foreground border-border w-full rounded-2xl border p-4 sm:p-8">
+                <div
+                  class="border-destructive/50 bg-destructive/10 text-destructive space-y-2 rounded-lg border px-3 py-2 text-sm"
+                  role="alert"
+                >
+                  <p>Nie udało się wczytać kolekcji.</p>
+                  <a href="/dev/collection-states" class:list={buttonVariants({ variant: "link", size: "sm" })}>
+                    Odśwież stronę
+                  </a>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Kontrolki w wymuszonych stanach" class="mt-8">
+        <h2 class="text-xl font-semibold">Kontrolki</h2>
+        <div class="bg-card border-border mt-4 overflow-x-auto rounded-2xl border p-4">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted-foreground">
+              <tr>
+                <th scope="col" class="p-2 font-medium">
+                  Kontrolka
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Spoczynek
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Hover
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Focus-visible
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Disabled
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Loading
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {controls.map((control) => (
+                <tr class="border-border border-t">
+                  <th scope="row" class="p-2 font-medium">
+                    {control.variant}
+                  </th>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} className={control.hover}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} className={focusRing}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} disabled>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} disabled>
+                      <Spinner />
+                      {control.label}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="space-y-1">
+              <p class="text-muted-foreground text-xs">Input — spoczynek</p>
+              <Input placeholder="Dodaj tag…" />
+            </div>
+            <div class="space-y-1">
+              <p class="text-muted-foreground text-xs">Input — focus-visible</p>
+              <Input value="serendipity" className={cn(focusRing)} readOnly />
+            </div>
+            <div class="space-y-1">
+              <p class="text-muted-foreground text-xs">Input — aria-invalid</p>
+              <Input value="" aria-invalid="true" readOnly />
+              <p class="text-destructive text-xs">Uzupełnij słowo i tłumaczenie.</p>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-1">
+            <p class="text-muted-foreground text-xs">ErrorBox z ponowieniem</p>
+            <ErrorBox message="Nie udało się połączyć z serwerem. Spróbuj ponownie." onRetry={() => undefined} />
+          </div>
+        </div>
+      </section>
+    </main>
+  </Layout>
+)}

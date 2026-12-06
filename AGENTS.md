@@ -27,7 +27,7 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 - `npm run db:types` — regenerate `src/db/database.types.ts` from the running local Supabase (`supabase gen types typescript --local`). Run after every migration and commit the result.
 - `npm run check:rls` — two-user RLS isolation and one-word-per-user check (`scripts/check-rls.mjs`) against local Supabase; needs `SUPABASE_URL` / `SUPABASE_KEY` env (values from `npx supabase status -o env`). CI runs it in the smoke job.
 - `npm run check:client-only` — fails if pdf.js code reached the server bundle (`scripts/check-client-only.mjs` scans `dist/server`); run after `npm run build`. CI runs it in the ci job after the build.
-- `npm run check:ui-literals` — fails on palette classes, colour literals or arbitrary px/rem values in the dashboard files (`scripts/check-ui-literals.mjs`). CI runs it in the ci job after lint; the pre-commit hook runs it via `lint-staged`.
+- `npm run check:ui-literals` — fails on palette classes, colour literals or arbitrary px/rem values in the dashboard and collection files (`scripts/check-ui-literals.mjs`). CI runs it in the ci job after lint; the pre-commit hook runs it via `lint-staged`.
 - `npm test` — Vitest unit tests (`src/**/*.test.ts`, config in `vitest.config.ts`); no network or API key needed. Import `describe`/`it`/`expect` from `vitest` explicitly (no globals). Modules under test must not import `astro:*`. CI runs it after lint.
 
 ## Architecture
@@ -52,7 +52,8 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 - **Tokens** live in `src/styles/global.css`: values in `:root` and `.dark`, published to Tailwind by `@theme inline`. The app runs with `class="dark"`.
 - **Components** live in `src/components/ui`. Check there first; add missing ones with `npx shadcn@latest add <name>`. In `.astro` files style links and buttons with `buttonVariants`.
 - **Forbidden in views**: Tailwind palette classes (`text-blue-300`, `bg-white`), colour literals (hex, `rgb()`, `hsl()`, `oklch()`) and arbitrary px/rem values (`-[12px]`). Use role classes: `bg-card`, `text-muted-foreground`, `text-primary`, `text-success`, `text-destructive`.
-- **Kitchen sink**: `/dev/dashboard-states` renders every dashboard state. `npm run check:ui-literals` enforces this contract on the dashboard files.
+- **Fields**: `Input`/`Textarea` from `src/components/ui`; island helpers (`inputClass`, `optionClass`, `ErrorBox`, `Spinner`) in `src/components/collection/shared.tsx` are on tokens — import them instead of copying; `actionClass` is legacy for `/review` only.
+- **Kitchen sink**: `/dev/dashboard-states` and `/dev/collection-states` render every state of those views. `npm run check:ui-literals` enforces this contract on the dashboard and collection files.
 
 ### Environment
 

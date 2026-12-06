@@ -289,28 +289,28 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 3.1 Hard-coded scan on the 5 view files = 0 hits
-- [x] 3.2 `actionClass` doesn't appear in `src/components/collection/*` outside its definition in `shared.tsx`
-- [x] 3.3 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 3.1 Hard-coded scan on the 5 view files = 0 hits — e5eb789
+- [x] 3.2 `actionClass` doesn't appear in `src/components/collection/*` outside its definition in `shared.tsx` — e5eb789
+- [x] 3.3 `npm run lint`, `npx astro check` and `npm run build` pass — e5eb789
 
 #### Manual
 
-- [x] 3.4 `/collection` at desktop and 375 px with data: card, badges, chips, actions consistent with the dashboard
-- [x] 3.5 Keyboard: Tab reaches every control on a card and each has a visible ring
-- [x] 3.6 Edit mode with an empty word: message in `destructive`, red fields, Save disabled
-- [x] 3.7 An empty collection shows two CTA buttons
+- [x] 3.4 `/collection` at desktop and 375 px with data: card, badges, chips, actions consistent with the dashboard — e5eb789
+- [x] 3.5 Keyboard: Tab reaches every control on a card and each has a visible ring — e5eb789
+- [x] 3.6 Edit mode with an empty word: message in `destructive`, red fields, Save disabled — e5eb789
+- [x] 3.7 An empty collection shows two CTA buttons — e5eb789
 
 ### Phase 4: States, gate and guard
 
 #### Automated
 
-- [ ] 4.1 `npm run check:ui-literals` passes and covers 9 files
-- [ ] 4.2 The guard fails on a temporary `text-red-300` in `CollectionCard.tsx` (check, then revert)
-- [ ] 4.3 `npm run lint`, `npx astro check` and `npm run build` pass
-- [ ] 4.4 `/dev/collection-states` returns 404 in the production preview
+- [x] 4.1 `npm run check:ui-literals` passes and covers 9 files
+- [x] 4.2 The guard fails on a temporary `text-red-300` in `CollectionCard.tsx` (check, then revert)
+- [x] 4.3 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 4.4 `/dev/collection-states` returns 404 in the production preview
 
 #### Manual
 
-- [ ] 4.5 `/dev/collection-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason
-- [ ] 4.6 Edit mode on the kitchen-sink card screenshotted with a visible focus ring on a field
-- [ ] 4.7 Final screenshot of `/review` with no regression compared with phase 2
+- [x] 4.5 `/dev/collection-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason
+- [x] 4.6 Edit mode on the kitchen-sink card screenshotted with a visible focus ring on a field
+- [x] 4.7 Final screenshot of `/review` with no regression compared with phase 2
