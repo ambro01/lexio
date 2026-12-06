@@ -304,13 +304,13 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 4.1 `npm run check:ui-literals` passes and covers 9 files
-- [x] 4.2 The guard fails on a temporary `text-red-300` in `CollectionCard.tsx` (check, then revert)
-- [x] 4.3 `npm run lint`, `npx astro check` and `npm run build` pass
-- [x] 4.4 `/dev/collection-states` returns 404 in the production preview
+- [x] 4.1 `npm run check:ui-literals` passes and covers 9 files — 2267113
+- [x] 4.2 The guard fails on a temporary `text-red-300` in `CollectionCard.tsx` (check, then revert) — 2267113
+- [x] 4.3 `npm run lint`, `npx astro check` and `npm run build` pass — 2267113
+- [x] 4.4 `/dev/collection-states` returns 404 in the production preview — 2267113
 
 #### Manual
 
-- [x] 4.5 `/dev/collection-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason
-- [x] 4.6 Edit mode on the kitchen-sink card screenshotted with a visible focus ring on a field
-- [x] 4.7 Final screenshot of `/review` with no regression compared with phase 2
+- [x] 4.5 `/dev/collection-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason — 2267113
+- [x] 4.6 Edit mode on the kitchen-sink card screenshotted with a visible focus ring on a field — 2267113
+- [x] 4.7 Final screenshot of `/review` with no regression compared with phase 2 — 2267113

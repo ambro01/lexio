@@ -1,7 +1,7 @@
 ---
 change_id: collection-ui-contract
 title: Collection UI contract
-status: implementing
+status: implemented
 created: 2026-12-06
 updated: 2026-12-06
 archived_at: null
