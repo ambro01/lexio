@@ -131,12 +131,15 @@ export default function CollectionBrowser({ initialPage, tagNames: initialTagNam
         />
       )}
 
-      {/* One list for every card's tag input: up to 500 names, rendered once rather than per card. */}
-      <datalist id={TAG_LIST_ID}>
-        {tagNames.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
+      {/* One list for every card's tag input: up to 500 names, rendered once rather than per card (and only
+          when there are cards to use it). */}
+      {cards.length > 0 && (
+        <datalist id={TAG_LIST_ID}>
+          {tagNames.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+      )}
     </div>
   );
 }

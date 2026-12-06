@@ -96,7 +96,10 @@ export default function TagChips({ card, listId, disabled, onBusyChange, onUpdat
         <ul className="flex flex-wrap gap-2" aria-label="Tagi">
           {card.tags.map((tag) => (
             <li key={tag.id} className="max-w-full">
-              <Badge variant="secondary" className="max-w-full gap-0.5 py-0 pr-0.5 pl-2.5 whitespace-normal">
+              <Badge
+                variant="secondary"
+                className="max-w-full gap-0.5 overflow-visible py-0 pr-0.5 pl-2.5 whitespace-normal"
+              >
                 <span className="break-all">{tag.name}</span>
                 <Button
                   type="button"
@@ -142,7 +145,7 @@ export default function TagChips({ card, listId, disabled, onBusyChange, onUpdat
           }}
           placeholder="Dodaj tag…"
         />
-        <Button type="submit" variant="outline" size="sm" disabled={!canAdd}>
+        <Button type="submit" variant="outline" disabled={!canAdd}>
           {adding ? <Spinner /> : <Plus />}
           Dodaj
         </Button>

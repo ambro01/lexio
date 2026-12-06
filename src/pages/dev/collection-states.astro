@@ -2,9 +2,11 @@
 import Layout from "@/layouts/Layout.astro";
 import CollectionBrowser from "@/components/collection/CollectionBrowser";
 import { ErrorBox, Spinner } from "@/components/collection/shared";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
 import type { Flashcard, FlashcardPage } from "@/types";
 
 // Dev-only kitchen sink for the collection's state matrix (visual gate). Fixed props, no Supabase: the cards are
@@ -212,6 +214,21 @@ const matrix = [
               <p class="text-muted-foreground text-xs">Input — aria-invalid</p>
               <Input value="" aria-invalid="true" readOnly />
               <p class="text-destructive text-xs">Uzupełnij słowo i tłumaczenie.</p>
+            </div>
+            <div class="space-y-1">
+              <p class="text-muted-foreground text-xs">Tag — „×” focus-visible</p>
+              <Badge variant="secondary" className="gap-0.5 overflow-visible py-0 pr-0.5 pl-2.5">
+                <span>emocje</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Usuń tag emocje"
+                  className={cn("size-6 rounded-full", focusRing)}
+                >
+                  <X className="size-3" />
+                </Button>
+              </Badge>
             </div>
           </div>
 
