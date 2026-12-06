@@ -342,17 +342,17 @@ None (no data changes). Commit tooling files (`.claude/`, `CLAUDE.md`) separatel
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: `npm test` (queueSummary 0 / 20 / 100)
-- [x] 3.2 Hard-coded scan on dashboard, DashboardView and kitchen sink returns 0 lines
-- [x] 3.3 Lint, check and build pass
-- [x] 3.4 Smoke passes: `npm run smoke`
-- [x] 3.5 `/dev/dashboard-states` returns 404 in a production build
+- [x] 3.1 Unit tests pass: `npm test` (queueSummary 0 / 20 / 100) — 9256849
+- [x] 3.2 Hard-coded scan on dashboard, DashboardView and kitchen sink returns 0 lines — 9256849
+- [x] 3.3 Lint, check and build pass — 9256849
+- [x] 3.4 Smoke passes: `npm run smoke` — 9256849
+- [x] 3.5 `/dev/dashboard-states` returns 404 in a production build — 9256849
 
 #### Manual
 
-- [x] 3.6 Kitchen-sink screenshots at desktop and 375 px show all 7 cells
-- [x] 3.7 Dashboard count, empty state and `/review` session agree for a real user
-- [x] 3.8 Error text sits next to the queue block and is not colour-only
+- [x] 3.6 Kitchen-sink screenshots at desktop and 375 px show all 7 cells — 9256849
+- [x] 3.7 Dashboard count, empty state and `/review` session agree for a real user — 9256849
+- [x] 3.8 Error text sits next to the queue block and is not colour-only — 9256849
 
 > State matrix (Phase 3): default, hover, focus-visible, error, empty → shown on `/dev/dashboard-states`; disabled → reference only, N/A on the live dashboard (the empty state replaces the CTA instead of disabling it); loading → N/A (count read during SSR, no client fetch).
 
@@ -360,12 +360,12 @@ None (no data changes). Commit tooling files (`.claude/`, `CLAUDE.md`) separatel
 
 #### Automated
 
-- [ ] 4.1 `npm run check:ui-literals` exits 0 on the cleaned files
-- [ ] 4.2 A planted palette class makes `check:ui-literals` exit 1 with file:line
-- [ ] 4.3 Lint passes: `npm run lint`
-- [ ] 4.4 CI workflow contains the `check:ui-literals` step
+- [x] 4.1 `npm run check:ui-literals` exits 0 on the cleaned files
+- [x] 4.2 A planted palette class makes `check:ui-literals` exit 1 with file:line
+- [x] 4.3 Lint passes: `npm run lint`
+- [x] 4.4 CI workflow contains the `check:ui-literals` step
 
 #### Manual
 
-- [ ] 4.5 AGENTS.md UI block is clear and outside the CLI-managed block
-- [ ] 4.6 Pre-commit hook rejects a staged palette class in DashboardView
+- [x] 4.5 AGENTS.md UI block is clear and outside the CLI-managed block
+- [x] 4.6 Pre-commit hook rejects a staged palette class in DashboardView

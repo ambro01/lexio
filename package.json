@@ -14,6 +14,7 @@
     "smoke": "node scripts/smoke.mjs",
     "check:rls": "node scripts/check-rls.mjs",
     "check:client-only": "node scripts/check-client-only.mjs",
+    "check:ui-literals": "node scripts/check-ui-literals.mjs",
     "db:types": "supabase gen types typescript --local > src/db/database.types.ts",
     "measure:generation": "node scripts/measure-generation.mjs"
   },
@@ -69,6 +70,15 @@
     ],
     "*.{json,css,md}": [
       "prettier --write"
+    ],
+    "src/pages/dashboard.astro": [
+      "node scripts/check-ui-literals.mjs"
+    ],
+    "src/components/dashboard/**": [
+      "node scripts/check-ui-literals.mjs"
+    ],
+    "src/pages/dev/**": [
+      "node scripts/check-ui-literals.mjs"
     ]
   },
   "overrides": {
