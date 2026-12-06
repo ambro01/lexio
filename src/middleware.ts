@@ -15,6 +15,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.user = null;
   }
 
+  // Signed-in users land on their dashboard instead of the public landing page.
+  if (context.url.pathname === "/" && context.locals.user) {
+    return context.redirect("/dashboard");
+  }
+
   if (PROTECTED_ROUTES.some((route) => context.url.pathname.startsWith(route))) {
     if (!context.locals.user) {
       return context.redirect("/auth/signin");

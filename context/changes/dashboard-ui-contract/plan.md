@@ -311,32 +311,32 @@ None (no data changes). Commit tooling files (`.claude/`, `CLAUDE.md`) separatel
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Type/template check passes: `npx astro check`
-- [x] 1.3 Build passes: `npm run build`
-- [x] 1.4 `@utility bg-cosmic` and `@theme inline` contain no hex/rgb literal
-- [x] 1.5 `tokens.md` exists in the change folder and lists every retuned `.dark` value
+- [x] 1.1 Lint passes: `npm run lint` — 765cc90
+- [x] 1.2 Type/template check passes: `npx astro check` — 765cc90
+- [x] 1.3 Build passes: `npm run build` — 765cc90
+- [x] 1.4 `@utility bg-cosmic` and `@theme inline` contain no hex/rgb literal — 765cc90
+- [x] 1.5 `tokens.md` exists in the change folder and lists every retuned `.dark` value — 765cc90
 
 #### Manual
 
-- [x] 1.6 All app views still render dark and readable after the token switch
-- [x] 1.7 Keyboard focus ring visible on an island Button against the dark background
+- [x] 1.6 All app views still render dark and readable after the token switch — 765cc90
+- [x] 1.7 Keyboard focus ring visible on an island Button against the dark background — 765cc90
 
 ### Phase 2: Dashboard view and entry point
 
 #### Automated
 
-- [ ] 2.1 Hard-coded scan on `src/pages/dashboard.astro` returns 0 lines
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type/template check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Smoke passes with the new redirect assertions: `npm run smoke`
+- [x] 2.1 Hard-coded scan on `src/pages/dashboard.astro` returns 0 lines
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type/template check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Smoke passes with the new redirect assertions: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.6 Sign-in and signed-in `/` land on `/dashboard`; signed-out `/` shows the landing
-- [ ] 2.7 Focus ring and hover visible on every dashboard control
-- [ ] 2.8 Desktop and 375 px screenshots show clear hierarchy without overflow
+- [x] 2.6 Sign-in and signed-in `/` land on `/dashboard`; signed-out `/` shows the landing
+- [x] 2.7 Focus ring and hover visible on every dashboard control
+- [x] 2.8 Desktop and 375 px screenshots show clear hierarchy without overflow
 
 ### Phase 3: Data and states
 

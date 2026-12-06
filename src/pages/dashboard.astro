@@ -1,47 +1,49 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const { user } = Astro.locals;
 const passwordUpdated = Astro.url.searchParams.get("password_updated") === "1";
+
+const primaryActions = [
+  { href: "/review", label: "Powtórka" },
+  { href: "/generate", label: "Nowa lekcja" },
+];
+
+const secondaryActions = [
+  { href: "/add", label: "Dodaj słowo" },
+  { href: "/collection", label: "Kolekcja" },
+  { href: "/stats", label: "Statystyki" },
+  { href: "/profile", label: "Profil" },
+];
 ---
 
-<Layout title="Dashboard">
+<Layout title="Panel — Lexio">
   <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
-      <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Dashboard
-      </h1>
-      {passwordUpdated && <p class="mb-3 text-sm text-green-300">Your password has been updated.</p>}
-      <p class="text-blue-100/80">
-        Welcome, <span class="font-semibold text-white">{user?.email}</span>
+    <div class="bg-card text-card-foreground border-border w-full max-w-md rounded-2xl border p-6 text-center sm:p-8">
+      <h1 class="text-foreground mb-4 text-3xl font-bold">Panel</h1>
+      {passwordUpdated && <p class="text-success mb-3 text-sm">Hasło zostało zmienione.</p>}
+      <p class="text-muted-foreground">
+        Witaj, <span class="text-foreground font-semibold">{user?.email}</span>
       </p>
-      <p class="mt-2 text-sm text-blue-100/50">This page is only for authenticated users.</p>
-      <div class="mt-4 flex flex-wrap justify-center gap-4">
-        <a href="/generate" class="text-sm text-purple-300 hover:underline">
-          Nowa lekcja
-        </a>
-        <a href="/add" class="text-sm text-purple-300 hover:underline">
-          Dodaj słowo
-        </a>
-        <a href="/collection" class="text-sm text-purple-300 hover:underline">
-          Kolekcja
-        </a>
-        <a href="/review" class="text-sm text-purple-300 hover:underline">
-          Powtórka
-        </a>
-        <a href="/stats" class="text-sm text-purple-300 hover:underline">
-          Statystyki
-        </a>
-        <a href="/profile" class="text-sm text-purple-300 hover:underline">
-          Profil
-        </a>
-      </div>
+      <nav aria-label="Główne akcje" class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        {primaryActions.map((action) => (
+          <a href={action.href} class:list={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
+            {action.label}
+          </a>
+        ))}
+      </nav>
+      <nav aria-label="Pozostałe" class="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
+        {secondaryActions.map((action) => (
+          <a href={action.href} class:list={buttonVariants({ variant: "outline" })}>
+            {action.label}
+          </a>
+        ))}
+      </nav>
       <form method="POST" action="/api/auth/signout" class="mt-6">
-        <button
-          type="submit"
-          class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-        >
-          Sign out
+        <button type="submit" class:list={buttonVariants({ variant: "ghost" })}>
+          Wyloguj
         </button>
       </form>
     </div>
