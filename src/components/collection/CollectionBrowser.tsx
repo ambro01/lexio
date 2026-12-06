@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Info } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { appendPage, mergeTagName } from "@/lib/collection";
 import type { Flashcard, FlashcardPage } from "@/types";
 import CollectionCard from "./CollectionCard";
-import { ErrorBox, Spinner, actionClass, isFlashcardPage, requestJson } from "./shared";
+import { ErrorBox, Spinner, isFlashcardPage, requestJson } from "./shared";
 
 interface Props {
   initialPage: FlashcardPage;
@@ -66,20 +66,20 @@ export default function CollectionBrowser({ initialPage, tagNames: initialTagNam
   return (
     <div className="space-y-4">
       {notice && (
-        <p className="flex items-center gap-2 text-sm text-amber-200" role="status">
+        <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
           <Info className="size-4 shrink-0" />
           {notice}
         </p>
       )}
 
       {cards.length === 0 && !hasMore ? (
-        <div className="space-y-3 text-sm text-blue-100/80">
+        <div className="text-muted-foreground space-y-3 text-sm">
           <p>Kolekcja jest pusta. Dodaj fiszki z tekstu lekcji albo pojedyncze słowo.</p>
-          <div className="flex flex-wrap gap-4">
-            <a href="/generate" className="text-purple-300 hover:underline">
+          <div className="flex flex-wrap gap-3">
+            <a href="/generate" className={buttonVariants()}>
               Nowa lekcja
             </a>
-            <a href="/add" className="text-purple-300 hover:underline">
+            <a href="/add" className={buttonVariants({ variant: "outline" })}>
               Dodaj słowo
             </a>
           </div>
@@ -114,7 +114,6 @@ export default function CollectionBrowser({ initialPage, tagNames: initialTagNam
             onClick={() => {
               void loadMore();
             }}
-            className={actionClass}
           >
             {loading ? <Spinner /> : <ChevronDown className="size-4" />}
             Pokaż więcej

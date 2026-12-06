@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import CollectionBrowser from "@/components/collection/CollectionBrowser";
 import { COLLECTION_PAGE_SIZE, listFlashcards, listTags } from "@/lib/services/flashcards.service";
+import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase";
 import type { FlashcardPage } from "@/types";
 
@@ -33,12 +34,10 @@ if (client) {
 
 <Layout title="Kolekcja">
   <div class="bg-cosmic min-h-screen p-4">
-    <div class="mx-auto my-8 w-full max-w-3xl rounded-2xl border border-white/10 bg-white/10 p-4 text-white backdrop-blur-xl sm:p-8">
+    <div class="bg-card text-card-foreground border-border mx-auto my-8 w-full max-w-3xl rounded-2xl border p-4 sm:p-8">
       <div class="mb-6 flex items-center justify-between gap-4">
-        <h1 class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
-          Kolekcja
-        </h1>
-        <a href="/dashboard" class="text-sm text-purple-300 hover:underline">
+        <h1 class="text-foreground text-2xl font-bold">Kolekcja</h1>
+        <a href="/dashboard" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
           ← Dashboard
         </a>
       </div>
@@ -46,11 +45,11 @@ if (client) {
         <CollectionBrowser initialPage={page} tagNames={tagNames} client:load />
       ) : (
         <div
-          class="space-y-2 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300"
+          class="border-destructive/50 bg-destructive/10 text-destructive space-y-2 rounded-lg border px-3 py-2 text-sm"
           role="alert"
         >
           <p>Nie udało się wczytać kolekcji.</p>
-          <a href="/collection" class="text-purple-300 hover:underline">
+          <a href="/collection" class:list={buttonVariants({ variant: "link", size: "sm" })}>
             Odśwież stronę
           </a>
         </div>

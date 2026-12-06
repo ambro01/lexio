@@ -276,29 +276,29 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 2.1 Hard-coded scan on `src/components/collection/shared.tsx` = 0 hits
-- [x] 2.2 `npm run lint`, `npx astro check` and `npm run build` pass
-- [x] 2.3 `ReviewSession.tsx` has no changes (`git diff --stat src/components/review` is empty)
+- [x] 2.1 Hard-coded scan on `src/components/collection/shared.tsx` = 0 hits — 1faf486
+- [x] 2.2 `npm run lint`, `npx astro check` and `npm run build` pass — 1faf486
+- [x] 2.3 `ReviewSession.tsx` has no changes (`git diff --stat src/components/review` is empty) — 1faf486
 
 #### Manual
 
-- [x] 2.4 `/review` at desktop and 375 px: start form, rating buttons and errors readable, select/input focus ring visible (regression screenshot)
-- [x] 2.5 `/collection`: buttons look like the dashboard's `outline`
+- [x] 2.4 `/review` at desktop and 375 px: start form, rating buttons and errors readable, select/input focus ring visible (regression screenshot) — 1faf486
+- [x] 2.5 `/collection`: buttons look like the dashboard's `outline` — 1faf486
 
 ### Phase 3: The collection view
 
 #### Automated
 
-- [ ] 3.1 Hard-coded scan on the 5 view files = 0 hits
-- [ ] 3.2 `actionClass` doesn't appear in `src/components/collection/*` outside its definition in `shared.tsx`
-- [ ] 3.3 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 3.1 Hard-coded scan on the 5 view files = 0 hits
+- [x] 3.2 `actionClass` doesn't appear in `src/components/collection/*` outside its definition in `shared.tsx`
+- [x] 3.3 `npm run lint`, `npx astro check` and `npm run build` pass
 
 #### Manual
 
-- [ ] 3.4 `/collection` at desktop and 375 px with data: card, badges, chips, actions consistent with the dashboard
-- [ ] 3.5 Keyboard: Tab reaches every control on a card and each has a visible ring
-- [ ] 3.6 Edit mode with an empty word: message in `destructive`, red fields, Save disabled
-- [ ] 3.7 An empty collection shows two CTA buttons
+- [x] 3.4 `/collection` at desktop and 375 px with data: card, badges, chips, actions consistent with the dashboard
+- [x] 3.5 Keyboard: Tab reaches every control on a card and each has a visible ring
+- [x] 3.6 Edit mode with an empty word: message in `destructive`, red fields, Save disabled
+- [x] 3.7 An empty collection shows two CTA buttons
 
 ### Phase 4: States, gate and guard
 

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { MAX_TAG_CHARS } from "@/lib/ai/limits";
 import { withTag, withoutTag } from "@/lib/collection";
 import { isRecord } from "@/lib/utils";
 import type { Flashcard, Tag } from "@/types";
-import { ErrorBox, Spinner, actionClass, inputClass, isNoContent, isTag, requestJson } from "./shared";
+import { ErrorBox, Spinner, isNoContent, isTag, requestJson } from "./shared";
 
 interface Props {
   card: Flashcard;
@@ -93,23 +95,24 @@ export default function TagChips({ card, listId, disabled, onBusyChange, onUpdat
       {card.tags.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Tagi">
           {card.tags.map((tag) => (
-            <li
-              key={tag.id}
-              className="flex max-w-full items-center gap-1 rounded-full bg-blue-500/20 py-0.5 pr-1 pl-3 text-xs text-blue-100"
-            >
-              <span className="break-all">{tag.name}</span>
-              <button
-                type="button"
-                disabled={disabled}
-                aria-label={`Usuń tag ${tag.name}`}
-                title="Usuń tag"
-                onClick={() => {
-                  void remove(tag);
-                }}
-                className="rounded-full p-0.5 text-blue-100/70 hover:bg-white/10 hover:text-white disabled:opacity-50"
-              >
-                <X className="size-3" />
-              </button>
+            <li key={tag.id} className="max-w-full">
+              <Badge variant="secondary" className="max-w-full gap-0.5 py-0 pr-0.5 pl-2.5 whitespace-normal">
+                <span className="break-all">{tag.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={disabled}
+                  aria-label={`Usuń tag ${tag.name}`}
+                  title="Usuń tag"
+                  onClick={() => {
+                    void remove(tag);
+                  }}
+                  className="size-6 rounded-full"
+                >
+                  <X className="size-3" />
+                </Button>
+              </Badge>
             </li>
           ))}
         </ul>
@@ -127,7 +130,7 @@ export default function TagChips({ card, listId, disabled, onBusyChange, onUpdat
         <label htmlFor={inputId} className="sr-only">
           Nowy tag
         </label>
-        <input
+        <Input
           id={inputId}
           list={listId}
           value={name}
@@ -138,9 +141,8 @@ export default function TagChips({ card, listId, disabled, onBusyChange, onUpdat
             setName(e.target.value);
           }}
           placeholder="Dodaj tag…"
-          className={inputClass}
         />
-        <Button type="submit" variant="outline" size="sm" disabled={!canAdd} className={actionClass}>
+        <Button type="submit" variant="outline" size="sm" disabled={!canAdd}>
           {adding ? <Spinner /> : <Plus />}
           Dodaj
         </Button>

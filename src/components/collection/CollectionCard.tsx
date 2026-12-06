@@ -1,24 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleCheck, Pencil, Save, Trash2, Undo2, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { MAX_TEXT_CHARS, MAX_WORD_CHARS } from "@/lib/ai/limits";
 import { CEFR_LEVELS } from "@/lib/ai/proposals";
 import type { EditRequestBody } from "@/lib/collection";
 import { isMasteredResponse } from "@/lib/review/session";
 import { contentProblem } from "@/lib/review-draft";
-import { cn } from "@/lib/utils";
 import type { Flashcard } from "@/types";
 import TagChips from "./TagChips";
-import {
-  ErrorBox,
-  Spinner,
-  actionClass,
-  inputClass,
-  isFlashcard,
-  isNoContent,
-  optionClass,
-  requestJson,
-} from "./shared";
+import { ErrorBox, Spinner, inputClass, isFlashcard, isNoContent, optionClass, requestJson } from "./shared";
 
 interface Props {
   card: Flashcard;
@@ -35,7 +28,7 @@ type Busy = "saving" | "deleting" | "tags" | "mastered" | null;
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs text-blue-100/70">
+      <label htmlFor={id} className="text-muted-foreground block text-xs">
         {label}
       </label>
       {children}
@@ -70,6 +63,16 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
   const disabled = busy !== null;
   const idPrefix = `card-${card.id}`;
   const problem = draft ? contentProblem(draft) : null;
+  const problemId = `${idPrefix}-problem`;
+  // Which fields the problem is about: a blank word/translation, otherwise the meanings (length or count).
+  const blankWord = draft !== null && draft.word.trim() === "";
+  const blankTranslation = draft !== null && draft.translation.trim() === "";
+  const invalid = {
+    word: problem !== null && blankWord,
+    translation: problem !== null && blankTranslation,
+    meanings: problem !== null && !blankWord && !blankTranslation,
+  };
+  const invalidProps = (on: boolean) => (on ? { "aria-invalid": true, "aria-describedby": problemId } : {});
   const url = `/api/flashcards/${encodeURIComponent(card.id)}`;
 
   async function save(body: EditRequestBody) {
@@ -137,17 +140,11 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
   const meanings = card.additionalMeanings.filter((meaning) => meaning.trim() !== "");
 
   return (
-    <li className={cn("space-y-3 rounded-xl border bg-white/5 p-4", problem ? "border-red-400/60" : "border-white/10")}>
+    <li className="border-border bg-card space-y-3 rounded-xl border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-lg font-semibold break-words text-white">{card.word}</span>
-        {card.cefr && (
-          <span className="rounded-full bg-purple-500/30 px-2 py-0.5 text-xs font-medium text-purple-100">
-            {card.cefr}
-          </span>
-        )}
-        {card.mastered && (
-          <span className="rounded-full bg-green-500/30 px-2 py-0.5 text-xs font-medium text-green-100">Opanowane</span>
-        )}
+        <span className="text-foreground text-lg font-semibold break-words">{card.word}</span>
+        {card.cefr && <Badge variant="secondary">{card.cefr}</Badge>}
+        {card.mastered && <Badge className="bg-success text-success-foreground">Opanowane</Badge>}
       </div>
 
       {draft ? (
@@ -161,43 +158,43 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
           }}
         >
           <Field id={`${idPrefix}-word`} label="Słowo">
-            <input
+            <Input
               id={`${idPrefix}-word`}
+              {...invalidProps(invalid.word)}
               disabled={disabled}
               value={draft.word}
               maxLength={MAX_WORD_CHARS}
               onChange={(e) => {
                 setDraft({ ...draft, word: e.target.value });
               }}
-              className={inputClass}
             />
           </Field>
           <Field id={`${idPrefix}-translation`} label="Tłumaczenie">
-            <input
+            <Input
               id={`${idPrefix}-translation`}
+              {...invalidProps(invalid.translation)}
               disabled={disabled}
               value={draft.translation}
               maxLength={MAX_TEXT_CHARS}
               onChange={(e) => {
                 setDraft({ ...draft, translation: e.target.value });
               }}
-              className={inputClass}
             />
           </Field>
           <Field id={`${idPrefix}-meanings`} label="Inne znaczenia (jedno w linii)">
-            <textarea
+            <Textarea
               id={`${idPrefix}-meanings`}
+              {...invalidProps(invalid.meanings)}
               disabled={disabled}
               value={draft.additionalMeanings.join("\n")}
               rows={3}
               onChange={(e) => {
                 setDraft({ ...draft, additionalMeanings: e.target.value.split("\n") });
               }}
-              className={inputClass}
             />
           </Field>
           <Field id={`${idPrefix}-example`} label="Przykład">
-            <textarea
+            <Textarea
               id={`${idPrefix}-example`}
               disabled={disabled}
               value={draft.exampleSentence}
@@ -206,7 +203,6 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
               onChange={(e) => {
                 setDraft({ ...draft, exampleSentence: e.target.value });
               }}
-              className={inputClass}
             />
           </Field>
           <Field id={`${idPrefix}-cefr`} label="Poziom CEFR">
@@ -230,15 +226,14 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
             </select>
           </Field>
 
-          {problem && <p className="text-xs text-red-300">{problem}</p>}
+          {problem && (
+            <p id={problemId} className="text-destructive text-xs">
+              {problem}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              disabled={disabled || problem !== null}
-              className="bg-purple-600 text-white hover:bg-purple-500"
-            >
+            <Button type="submit" size="sm" disabled={disabled || problem !== null}>
               {busy === "saving" ? <Spinner /> : <Save />}
               Zapisz
             </Button>
@@ -251,7 +246,6 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
                 setDraft(null);
                 setError(null);
               }}
-              className={actionClass}
             >
               <X />
               Anuluj
@@ -260,9 +254,9 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
         </form>
       ) : (
         <div className="space-y-1 text-sm">
-          <p className="text-white">{card.translation}</p>
-          {meanings.length > 0 && <p className="text-blue-100/70">Inne znaczenia: {meanings.join(", ")}</p>}
-          {card.exampleSentence.trim() !== "" && <p className="text-blue-100/70 italic">{card.exampleSentence}</p>}
+          <p className="text-foreground">{card.translation}</p>
+          {meanings.length > 0 && <p className="text-muted-foreground">Inne znaczenia: {meanings.join(", ")}</p>}
+          {card.exampleSentence.trim() !== "" && <p className="text-muted-foreground italic">{card.exampleSentence}</p>}
         </div>
       )}
 
@@ -291,7 +285,6 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
               setError(null);
               setDraft(draftOf(card));
             }}
-            className={actionClass}
           >
             <Pencil />
             Edytuj
@@ -304,7 +297,6 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
             onClick={() => {
               void remove();
             }}
-            className={actionClass}
           >
             {busy === "deleting" ? <Spinner /> : <Trash2 />}
             Usuń
@@ -317,7 +309,6 @@ export default function CollectionCard({ card, tagListId, onUpdate, onRemove, on
             onClick={() => {
               void toggleMastered();
             }}
-            className={actionClass}
           >
             {busy === "mastered" ? <Spinner /> : card.mastered ? <Undo2 /> : <CircleCheck />}
             {card.mastered ? "Cofnij „Opanowane”" : "Opanowane"}
