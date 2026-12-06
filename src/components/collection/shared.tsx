@@ -8,10 +8,14 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number |
 
 const NETWORK_ERROR = "Nie udało się połączyć z serwerem. Spróbuj ponownie.";
 
+// Same roles and focus ring as `Input` (src/components/ui/input.tsx), for native <select>/<input> in islands.
 export const inputClass =
-  "w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-purple-400 focus:outline-none";
-export const optionClass = "bg-slate-900 text-white";
-export const actionClass = "border-white/20 bg-white/10 text-white hover:bg-white/20";
+  "w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20";
+// A native <option> does not inherit the dark background, so it gets popover roles explicitly.
+export const optionClass = "bg-popover text-popover-foreground";
+// Legacy: kept only because ReviewSession still passes it to `Button`; buttons take their look from variants.
+// Remove when /review gets its own UI-contract change.
+export const actionClass = "";
 
 /**
  * Calls a JSON endpoint. A `204 No Content` answer is read as the body `null`. Errors carry the server's Polish
@@ -84,7 +88,7 @@ export function isFlashcardPage(body: unknown): body is FlashcardPage {
 }
 
 export function Spinner() {
-  return <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />;
+  return <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />;
 }
 
 export function ErrorBox({
@@ -98,20 +102,13 @@ export function ErrorBox({
 }) {
   return (
     <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300"
+      className="border-destructive/50 bg-destructive/10 text-destructive flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 text-sm"
       role="alert"
     >
       <CircleAlert className="size-4 shrink-0" />
       <span className="flex-1">{message}</span>
       {onRetry && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onRetry}
-          disabled={retryDisabled}
-          className={actionClass}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retryDisabled}>
           <RotateCcw className="size-4" />
           Spróbuj ponownie
         </Button>

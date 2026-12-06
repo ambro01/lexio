@@ -268,22 +268,22 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 1.1 The 3 files exist in `src/components/ui` and the hard-coded scan on them finds no palette classes or literals
-- [x] 1.2 `git diff --stat` shows no change in `src/styles/global.css` or `components.json`
-- [x] 1.3 `npm run lint` and `npx astro check` pass
+- [x] 1.1 The 3 files exist in `src/components/ui` and the hard-coded scan on them finds no palette classes or literals — 311b1a6
+- [x] 1.2 `git diff --stat` shows no change in `src/styles/global.css` or `components.json` — 311b1a6
+- [x] 1.3 `npm run lint` and `npx astro check` pass — 311b1a6
 
 ### Phase 2: Shared helpers on tokens
 
 #### Automated
 
-- [ ] 2.1 Hard-coded scan on `src/components/collection/shared.tsx` = 0 hits
-- [ ] 2.2 `npm run lint`, `npx astro check` and `npm run build` pass
-- [ ] 2.3 `ReviewSession.tsx` has no changes (`git diff --stat src/components/review` is empty)
+- [x] 2.1 Hard-coded scan on `src/components/collection/shared.tsx` = 0 hits
+- [x] 2.2 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 2.3 `ReviewSession.tsx` has no changes (`git diff --stat src/components/review` is empty)
 
 #### Manual
 
-- [ ] 2.4 `/review` at desktop and 375 px: start form, rating buttons and errors readable, select/input focus ring visible (regression screenshot)
-- [ ] 2.5 `/collection`: buttons look like the dashboard's `outline`
+- [x] 2.4 `/review` at desktop and 375 px: start form, rating buttons and errors readable, select/input focus ring visible (regression screenshot)
+- [x] 2.5 `/collection`: buttons look like the dashboard's `outline`
 
 ### Phase 3: The collection view
 
