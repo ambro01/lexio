@@ -360,12 +360,12 @@ None (no data changes). Commit tooling files (`.claude/`, `CLAUDE.md`) separatel
 
 #### Automated
 
-- [x] 4.1 `npm run check:ui-literals` exits 0 on the cleaned files
-- [x] 4.2 A planted palette class makes `check:ui-literals` exit 1 with file:line
-- [x] 4.3 Lint passes: `npm run lint`
-- [x] 4.4 CI workflow contains the `check:ui-literals` step
+- [x] 4.1 `npm run check:ui-literals` exits 0 on the cleaned files — c90ff3d
+- [x] 4.2 A planted palette class makes `check:ui-literals` exit 1 with file:line — c90ff3d
+- [x] 4.3 Lint passes: `npm run lint` — c90ff3d
+- [x] 4.4 CI workflow contains the `check:ui-literals` step — c90ff3d
 
 #### Manual
 
-- [x] 4.5 AGENTS.md UI block is clear and outside the CLI-managed block
-- [x] 4.6 Pre-commit hook rejects a staged palette class in DashboardView
+- [x] 4.5 AGENTS.md UI block is clear and outside the CLI-managed block — c90ff3d
+- [x] 4.6 Pre-commit hook rejects a staged palette class in DashboardView — c90ff3d
