@@ -45,3 +45,16 @@ All other `:root` values stay as shipped.
 
 `linear-gradient(to bottom, var(--background), var(--popover), var(--background))` — the same
 `#0a0e1a → #0f1529 → #0a0e1a` gradient, now read from tokens.
+
+## Known side effects of activating `.dark`
+
+- **Outline buttons in islands are dimmer.** `buttonVariants` `outline` carries `dark:bg-input/30 dark:hover:bg-input/50`;
+  under `.dark` these out-rank the islands' own `bg-white/10` / `hover:bg-white/20` (`:is(.dark *)` adds specificity).
+  With `--input` at white 20 %, outline buttons in `/generate` and `/collection` render at ≈6 % (hover ≈10 %) instead of
+  10 % (hover 20 %). Accepted in the impl review (F3): readable, and those views are out of scope until they move to
+  tokens. Retuning `--input` would also change every input border.
+- **`bg-cosmic` reads `--popover`.** The gradient's middle stop is `var(--popover)`, so retuning `--popover` changes
+  every page background. Add a dedicated token if the two need to diverge.
+- **Dark surfaces are translucent.** `.dark` `--card`, `--secondary`, `--muted` and `--accent` carry alpha; they look
+  right on `bg-cosmic`, but stacked or sticky surfaces (nested cards, sticky headers) will show what is underneath.
+  `--background` and `--popover` stay solid, so dialogs and selects are unaffected.

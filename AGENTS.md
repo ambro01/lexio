@@ -51,7 +51,7 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 
 - **Tokens** live in `src/styles/global.css`: values in `:root` and `.dark`, published to Tailwind by `@theme inline`. The app runs with `class="dark"`.
 - **Components** live in `src/components/ui`. Check there first; add missing ones with `npx shadcn@latest add <name>`. In `.astro` files style links and buttons with `buttonVariants`.
-- **Forbidden in views**: Tailwind palette classes (`text-blue-300`, `bg-white`), colour literals (hex, `rgb()`, `hsl()`, `oklch()`) and arbitrary values (`-[12px]`). Use role classes: `bg-card`, `text-muted-foreground`, `text-primary`, `text-success`, `text-destructive`.
+- **Forbidden in views**: Tailwind palette classes (`text-blue-300`, `bg-white`), colour literals (hex, `rgb()`, `hsl()`, `oklch()`) and arbitrary px/rem values (`-[12px]`). Use role classes: `bg-card`, `text-muted-foreground`, `text-primary`, `text-success`, `text-destructive`.
 - **Kitchen sink**: `/dev/dashboard-states` renders every dashboard state. `npm run check:ui-literals` enforces this contract on the dashboard files.
 
 ### Environment

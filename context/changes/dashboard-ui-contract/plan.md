@@ -338,6 +338,8 @@ None (no data changes). Commit tooling files (`.claude/`, `CLAUDE.md`) separatel
 - [x] 2.7 Focus ring and hover visible on every dashboard control — 1cc6bad
 - [x] 2.8 Desktop and 375 px screenshots show clear hierarchy without overflow — 1cc6bad
 
+> Note (Phase 2, from impl review): the signed-in `/` → `/dashboard` redirect is implemented in `src/middleware.ts` (exact `pathname === "/"` match, before the protected-route check), not in `src/pages/index.astro`, which is unchanged.
+
 ### Phase 3: Data and states
 
 #### Automated

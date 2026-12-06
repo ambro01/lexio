@@ -71,13 +71,7 @@
     "*.{json,css,md}": [
       "prettier --write"
     ],
-    "src/pages/dashboard.astro": [
-      "node scripts/check-ui-literals.mjs"
-    ],
-    "src/components/dashboard/**": [
-      "node scripts/check-ui-literals.mjs"
-    ],
-    "src/pages/dev/**": [
+    "{src/pages/dashboard.astro,src/components/dashboard/**,src/pages/dev/dashboard-states.astro}": [
       "node scripts/check-ui-literals.mjs"
     ]
   },

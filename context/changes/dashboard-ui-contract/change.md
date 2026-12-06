@@ -1,7 +1,7 @@
 ---
 change_id: dashboard-ui-contract
 title: Dashboard UI contract
-status: implemented
+status: impl_reviewed
 created: 2026-12-06
 updated: 2026-12-06
 archived_at: null
