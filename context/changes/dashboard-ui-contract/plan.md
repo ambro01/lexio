@@ -326,33 +326,35 @@ None (no data changes). Commit tooling files (`.claude/`, `CLAUDE.md`) separatel
 
 #### Automated
 
-- [x] 2.1 Hard-coded scan on `src/pages/dashboard.astro` returns 0 lines
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type/template check passes: `npx astro check`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 Smoke passes with the new redirect assertions: `npm run smoke`
+- [x] 2.1 Hard-coded scan on `src/pages/dashboard.astro` returns 0 lines — 1cc6bad
+- [x] 2.2 Lint passes: `npm run lint` — 1cc6bad
+- [x] 2.3 Type/template check passes: `npx astro check` — 1cc6bad
+- [x] 2.4 Build passes: `npm run build` — 1cc6bad
+- [x] 2.5 Smoke passes with the new redirect assertions: `npm run smoke` — 1cc6bad
 
 #### Manual
 
-- [x] 2.6 Sign-in and signed-in `/` land on `/dashboard`; signed-out `/` shows the landing
-- [x] 2.7 Focus ring and hover visible on every dashboard control
-- [x] 2.8 Desktop and 375 px screenshots show clear hierarchy without overflow
+- [x] 2.6 Sign-in and signed-in `/` land on `/dashboard`; signed-out `/` shows the landing — 1cc6bad
+- [x] 2.7 Focus ring and hover visible on every dashboard control — 1cc6bad
+- [x] 2.8 Desktop and 375 px screenshots show clear hierarchy without overflow — 1cc6bad
 
 ### Phase 3: Data and states
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass: `npm test` (queueSummary 0 / 20 / 100)
-- [ ] 3.2 Hard-coded scan on dashboard, DashboardView and kitchen sink returns 0 lines
-- [ ] 3.3 Lint, check and build pass
-- [ ] 3.4 Smoke passes: `npm run smoke`
-- [ ] 3.5 `/dev/dashboard-states` returns 404 in a production build
+- [x] 3.1 Unit tests pass: `npm test` (queueSummary 0 / 20 / 100)
+- [x] 3.2 Hard-coded scan on dashboard, DashboardView and kitchen sink returns 0 lines
+- [x] 3.3 Lint, check and build pass
+- [x] 3.4 Smoke passes: `npm run smoke`
+- [x] 3.5 `/dev/dashboard-states` returns 404 in a production build
 
 #### Manual
 
-- [ ] 3.6 Kitchen-sink screenshots at desktop and 375 px show all 7 cells
-- [ ] 3.7 Dashboard count, empty state and `/review` session agree for a real user
-- [ ] 3.8 Error text sits next to the queue block and is not colour-only
+- [x] 3.6 Kitchen-sink screenshots at desktop and 375 px show all 7 cells
+- [x] 3.7 Dashboard count, empty state and `/review` session agree for a real user
+- [x] 3.8 Error text sits next to the queue block and is not colour-only
+
+> State matrix (Phase 3): default, hover, focus-visible, error, empty → shown on `/dev/dashboard-states`; disabled → reference only, N/A on the live dashboard (the empty state replaces the CTA instead of disabling it); loading → N/A (count read during SSR, no client fetch).
 
 ### Phase 4: Guard
 

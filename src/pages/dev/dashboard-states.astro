@@ -1,0 +1,142 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import DashboardView from "@/components/dashboard/DashboardView.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { queueSummary, type DashboardQueue } from "@/lib/dashboard";
+import { cn } from "@/lib/utils";
+
+// Dev-only kitchen sink for the dashboard's state matrix (visual gate). Fixed props, no Supabase.
+// Outside dev the page answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the
+// no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const email = "anna@example.com";
+const ok = (length: number): DashboardQueue => ({ status: "ok", ...queueSummary(length) });
+
+const views: { label: string; passwordUpdated: boolean; queue: DashboardQueue }[] = [
+  { label: "Domyślny (20 kart)", passwordUpdated: false, queue: ok(20) },
+  { label: "Domyślny, limit (100+)", passwordUpdated: false, queue: ok(100) },
+  { label: "Pusty", passwordUpdated: false, queue: ok(0) },
+  { label: "Błąd odczytu kolejki", passwordUpdated: false, queue: { status: "error" } },
+  { label: "Hasło zmienione", passwordUpdated: true, queue: ok(20) },
+];
+
+// Static classes that reproduce what buttonVariants applies on :hover and :focus-visible, so both are visible
+// without a pointer or keyboard.
+const focusRing = "border-ring ring-ring/50 ring-3";
+const controls: { label: string; variant: "default" | "outline" | "ghost"; hover: string }[] = [
+  { label: "Zacznij powtórkę", variant: "default", hover: "bg-primary/90" },
+  { label: "Kolekcja", variant: "outline", hover: "bg-input/50" },
+  { label: "Wyloguj", variant: "ghost", hover: "bg-accent/50" },
+];
+
+const matrix = [
+  { state: "default", outcome: "pokazany — widoki „Domyślny”" },
+  { state: "hover", outcome: "pokazany — statyczna klasa odpowiadająca :hover" },
+  { state: "focus-visible", outcome: "pokazany — statyczna klasa pierścienia (ring) jak przy :focus-visible" },
+  { state: "error", outcome: "pokazany — widok „Błąd odczytu kolejki”, link do powtórki zostaje" },
+  { state: "empty", outcome: "pokazany — widok „Pusty”" },
+  {
+    state: "disabled",
+    outcome:
+      "tylko jako wzorzec wyglądu; N/A na żywym panelu — żadna kontrolka nie bywa wyłączona, stan pusty zastępuje przycisk powtórki",
+  },
+  {
+    state: "loading",
+    outcome: "N/A — licznik jest czytany podczas SSR, bez pobierania po stronie klienta, więc nic nie przeskakuje",
+  },
+];
+---
+
+{enabled && (
+  <Layout title="Stany panelu — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany panelu</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz 7 stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Widoki panelu" class="mt-8">
+        <h2 class="text-xl font-semibold">Widoki</h2>
+        <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+          {views.map((view) => (
+            <figure class="flex flex-col items-center gap-2">
+              <figcaption class="text-muted-foreground text-sm font-medium">{view.label}</figcaption>
+              <DashboardView email={email} passwordUpdated={view.passwordUpdated} queue={view.queue} />
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Kontrolki w wymuszonych stanach" class="mt-8">
+        <h2 class="text-xl font-semibold">Kontrolki</h2>
+        <div class="bg-card border-border mt-4 overflow-x-auto rounded-2xl border p-4">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted-foreground">
+              <tr>
+                <th scope="col" class="p-2 font-medium">
+                  Kontrolka
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Spoczynek
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Hover
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Focus-visible
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Disabled (wzorzec)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {controls.map((control) => (
+                <tr class="border-border border-t">
+                  <th scope="row" class="p-2 font-medium">
+                    {control.variant}
+                  </th>
+                  <td class="p-2">
+                    <button type="button" class:list={buttonVariants({ variant: control.variant })}>
+                      {control.label}
+                    </button>
+                  </td>
+                  <td class="p-2">
+                    <button type="button" class:list={cn(buttonVariants({ variant: control.variant }), control.hover)}>
+                      {control.label}
+                    </button>
+                  </td>
+                  <td class="p-2">
+                    <button type="button" class:list={cn(buttonVariants({ variant: control.variant }), focusRing)}>
+                      {control.label}
+                    </button>
+                  </td>
+                  <td class="p-2">
+                    <button type="button" disabled class:list={buttonVariants({ variant: control.variant })}>
+                      {control.label}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </Layout>
+)}
