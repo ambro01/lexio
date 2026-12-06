@@ -1,10 +1,10 @@
 ---
 change_id: collection-ui-contract
 title: Collection UI contract
-status: impl_reviewed
+status: archived
 created: 2026-12-06
 updated: 2026-12-06
-archived_at: null
+archived_at: 2026-12-06T22:26:08Z
 ---
 
 ## Notes
