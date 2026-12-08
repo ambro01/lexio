@@ -286,10 +286,10 @@ Not applicable (no data; localStorage draft format unchanged).
 
 #### Manual
 
-- [x] 1.4 `/generate` without `OPENROUTER_API_KEY`: 503 message with no retry button
-- [x] 1.5 Network failure on Generuj shows the message with a retry button
-- [x] 1.6 Keyboard: focus ring on tag field and textarea, suggestions work, one Tab stop on tabs, Left/Right/Home/End switch tabs
-- [x] 1.7 PDF tab: a non-PDF file shows the destructive error box with no retry button
+- [x] 1.4 `/generate` without `OPENROUTER_API_KEY`: 503 message with no retry button — 8a81e7a
+- [x] 1.5 Network failure on Generuj shows the message with a retry button — 8a81e7a
+- [x] 1.6 Keyboard: focus ring on tag field and textarea, suggestions work, one Tab stop on tabs, Left/Right/Home/End switch tabs — 8a81e7a
+- [x] 1.7 PDF tab: a non-PDF file shows the destructive error box with no retry button — 8a81e7a
 
 ### Phase 2: View on tokens
 
@@ -302,23 +302,23 @@ Not applicable (no data; localStorage draft format unchanged).
 
 #### Manual
 
-- [x] 2.5 `/generate` at desktop and 375 px: form, generating, draft with too-easy group, notice, done summary consistent with `/add` and `/collection`
-- [x] 2.6 Sticky bar over a scrolled card: readable, nothing shows through
-- [x] 2.7 PDF file card readable; truncated file shows the muted warning with its icon
-- [x] 2.8 Focus ring visible on tabs, too-easy toggle and every button
+- [x] 2.5 `/generate` at desktop and 375 px: form, generating, draft with too-easy group, notice, done summary consistent with `/add` and `/collection` — 8a81e7a
+- [x] 2.6 Sticky bar over a scrolled card: readable, nothing shows through — 8a81e7a
+- [x] 2.7 PDF file card readable; truncated file shows the muted warning with its icon — 8a81e7a
+- [x] 2.8 Focus ring visible on tabs, too-easy toggle and every button — 8a81e7a
 
 ### Phase 3: States, guard and rule
 
 #### Automated
 
-- [x] 3.1 `npm run check:ui-literals` passes and covers 20 files
-- [x] 3.2 The guard fails on a temporary `text-amber-200` in `PdfLessonInput.tsx` (check, then revert)
-- [x] 3.3 Staging only `TooEasyGroup.tsx` runs the guard once in lint-staged
-- [x] 3.4 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
-- [x] 3.5 `/dev/generate-states` returns 404 in the production preview
+- [x] 3.1 `npm run check:ui-literals` passes and covers 20 files — 8a81e7a
+- [x] 3.2 The guard fails on a temporary `text-amber-200` in `PdfLessonInput.tsx` (check, then revert) — 8a81e7a
+- [x] 3.3 Staging only `TooEasyGroup.tsx` runs the guard once in lint-staged — 8a81e7a
+- [x] 3.4 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass — 8a81e7a
+- [x] 3.5 `/dev/generate-states` returns 404 in the production preview — 8a81e7a
 
 #### Manual
 
-- [x] 3.6 `/dev/generate-states` at desktop and 375 px: every matrix cell shown or N/A with a reason; two `LessonGenerator` instances independent
-- [x] 3.7 Kitchen-sink too-easy group: reject all, undo, problem item expands; focus ring visible
-- [x] 3.8 Final `/generate` and `/add` screenshots with no regression compared with phase 2
+- [x] 3.6 `/dev/generate-states` at desktop and 375 px: every matrix cell shown or N/A with a reason; two `LessonGenerator` instances independent — 8a81e7a
+- [x] 3.7 Kitchen-sink too-easy group: reject all, undo, problem item expands; focus ring visible — 8a81e7a
+- [x] 3.8 Final `/generate` and `/add` screenshots with no regression compared with phase 2 — 8a81e7a
