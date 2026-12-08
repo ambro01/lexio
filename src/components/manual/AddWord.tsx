@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, CircleAlert, Info, Plus, RotateCcw, Save, Sparkles, Trash2 } from "lucide-react";
+import { Check, Info, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import { ErrorBox, requestJson, Spinner } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import ProposalReviewItem from "@/components/lesson/ProposalReviewItem";
 import { MAX_TAG_CHARS, MAX_TEXT_CHARS, MAX_WORD_CHARS } from "@/lib/ai/outcomes";
 import {
@@ -11,7 +14,7 @@ import {
   type ManualItem,
 } from "@/lib/manual-word";
 import { isEdited, itemProblem } from "@/lib/review-draft";
-import { cn, isRecord } from "@/lib/utils";
+import { canRetry, cn, isRecord } from "@/lib/utils";
 import type { AcceptSetResult, ReviewProposal } from "@/types";
 
 interface Props {
@@ -33,48 +36,10 @@ interface Fill {
   id: number;
 }
 
-type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number | null; message: string };
-
-const NETWORK_ERROR = "Nie udało się połączyć z serwerem. Spróbuj ponownie.";
 const IN_COLLECTION = "To słowo jest już w kolekcji.";
 
-const inputClass =
-  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-blue-100/40 focus:border-purple-400 focus:outline-none";
 const primaryClass = "rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500";
 const outlineClass = "border-white/20 bg-white/10 text-white hover:bg-white/20";
-
-async function postJson<T>(
-  url: string,
-  payload: unknown,
-  isValid: (body: unknown) => body is T,
-): Promise<ApiResult<T>> {
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    return { ok: false, status: null, message: NETWORK_ERROR };
-  }
-
-  const serverError = `Błąd serwera (HTTP ${String(response.status)}). Spróbuj ponownie.`;
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return { ok: false, status: response.status, message: serverError };
-  }
-
-  if (response.ok && isValid(body)) {
-    return { ok: true, data: body };
-  }
-  if (isRecord(body) && typeof body.message === "string") {
-    return { ok: false, status: response.status, message: body.message };
-  }
-  return { ok: false, status: response.status, message: serverError };
-}
 
 interface WordFillResponse {
   proposal: ReviewProposal;
@@ -101,43 +66,6 @@ function isAcceptSetResult(body: unknown): body is AcceptSetResult {
   );
 }
 
-function Spinner() {
-  return <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />;
-}
-
-function ErrorBox({
-  message,
-  onRetry,
-  retryDisabled,
-}: {
-  message: string;
-  onRetry?: () => void;
-  retryDisabled?: boolean;
-}) {
-  return (
-    <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300"
-      role="alert"
-    >
-      <CircleAlert className="size-4 shrink-0" />
-      <span className="flex-1">{message}</span>
-      {onRetry && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onRetry}
-          disabled={retryDisabled}
-          className={outlineClass}
-        >
-          <RotateCcw className="size-4" />
-          Spróbuj ponownie
-        </Button>
-      )}
-    </div>
-  );
-}
-
 export default function AddWord({ tagNames }: Props) {
   const [word, setWord] = useState("");
   const [context, setContext] = useState("");
@@ -145,7 +73,7 @@ export default function AddWord({ tagNames }: Props) {
   const [fill, setFill] = useState<Fill | null>(null);
   const [stage, setStage] = useState<Stage>({ name: "idle" });
   const [fillError, setFillError] = useState<{ message: string; retry: boolean } | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<{ message: string; retry: boolean } | null>(null);
   const mounted = useRef(true);
   const fillCount = useRef(0);
 
@@ -173,8 +101,9 @@ export default function AddWord({ tagNames }: Props) {
     setSaveError(null);
     setStage({ name: "filling" });
     const trimmedContext = context.trim();
-    const result = await postJson(
+    const result = await requestJson(
       "/api/ai/word-fill",
+      "POST",
       { word, ...(trimmedContext === "" ? {} : { context: trimmedContext }) },
       isWordFillResponse,
     );
@@ -185,7 +114,9 @@ export default function AddWord({ tagNames }: Props) {
     if (!result.ok) {
       // A word already in the collection is not an error to retry: the user changes the word instead.
       setFillError(
-        result.status === 409 ? { message: IN_COLLECTION, retry: false } : { message: result.message, retry: true },
+        result.status === 409
+          ? { message: IN_COLLECTION, retry: false }
+          : { message: result.message, retry: canRetry(result.status) },
       );
       return;
     }
@@ -201,8 +132,9 @@ export default function AddWord({ tagNames }: Props) {
   async function save(current: Fill) {
     setSaveError(null);
     setStage({ name: "saving" });
-    const result = await postJson(
+    const result = await requestJson(
       "/api/proposal-sets",
+      "POST",
       toManualAcceptRequest(current.item, tagName, current.model),
       isAcceptSetResult,
     );
@@ -211,7 +143,7 @@ export default function AddWord({ tagNames }: Props) {
     }
     if (!result.ok) {
       setStage({ name: "idle" });
-      setSaveError(result.message);
+      setSaveError({ message: result.message, retry: canRetry(result.status) });
       return;
     }
     setFill(null);
@@ -277,7 +209,7 @@ export default function AddWord({ tagNames }: Props) {
           <label htmlFor="add-word" className="block text-sm font-medium text-blue-100/80">
             Słowo
           </label>
-          <input
+          <Input
             id="add-word"
             value={word}
             maxLength={MAX_WORD_CHARS}
@@ -288,7 +220,6 @@ export default function AddWord({ tagNames }: Props) {
               setWord(e.target.value);
             }}
             placeholder="np. give up"
-            className={inputClass}
           />
         </div>
 
@@ -296,7 +227,7 @@ export default function AddWord({ tagNames }: Props) {
           <label htmlFor="add-context" className="block text-sm font-medium text-blue-100/80">
             Kontekst (opcjonalnie)
           </label>
-          <textarea
+          <Textarea
             id="add-context"
             value={context}
             maxLength={MAX_TEXT_CHARS}
@@ -306,7 +237,6 @@ export default function AddWord({ tagNames }: Props) {
               setContext(e.target.value);
             }}
             placeholder="Zdanie, w którym spotkałeś to słowo…"
-            className={inputClass}
           />
         </div>
 
@@ -373,7 +303,7 @@ export default function AddWord({ tagNames }: Props) {
             <label htmlFor="add-tag" className="block text-sm font-medium text-blue-100/80">
               Tag (opcjonalnie)
             </label>
-            <input
+            <Input
               id="add-tag"
               list="add-tag-suggestions"
               value={tagName}
@@ -383,7 +313,6 @@ export default function AddWord({ tagNames }: Props) {
                 setTagName(e.target.value);
               }}
               placeholder="np. Lekcja 12 — podróże"
-              className={inputClass}
             />
             <datalist id="add-tag-suggestions">
               {tagNames.map((name) => (
@@ -419,11 +348,15 @@ export default function AddWord({ tagNames }: Props) {
 
           {saveError && (
             <ErrorBox
-              message={saveError}
+              message={saveError.message}
               retryDisabled={busy || saveBlock !== null}
-              onRetry={() => {
-                void save(fill);
-              }}
+              onRetry={
+                saveError.retry
+                  ? () => {
+                      void save(fill);
+                    }
+                  : undefined
+              }
             />
           )}
         </div>

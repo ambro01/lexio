@@ -1,4 +1,4 @@
-// Request helper, type guards and small UI pieces shared by the "Kolekcja" island (same patterns as AddWord).
+// Request helper, type guards and small UI pieces shared by the islands (collection, review, add).
 import { CircleAlert, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isRecord } from "@/lib/utils";
