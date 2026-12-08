@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, Info, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import { ErrorBox, requestJson, Spinner } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
@@ -78,6 +78,7 @@ export function SavedMessage({ word, merged, tagged }: { word: string; merged: b
 }
 
 export default function AddWord({ tagNames }: Props) {
+  const idPrefix = useId();
   const [word, setWord] = useState("");
   const [context, setContext] = useState("");
   const [tagName, setTagName] = useState("");
@@ -207,11 +208,11 @@ export default function AddWord({ tagNames }: Props) {
         }}
       >
         <div className="space-y-2">
-          <label htmlFor="add-word" className="text-muted-foreground block text-sm font-medium">
+          <label htmlFor={`${idPrefix}-word`} className="text-muted-foreground block text-sm font-medium">
             Słowo
           </label>
           <Input
-            id="add-word"
+            id={`${idPrefix}-word`}
             value={word}
             maxLength={MAX_WORD_CHARS}
             disabled={busy}
@@ -225,11 +226,11 @@ export default function AddWord({ tagNames }: Props) {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="add-context" className="text-muted-foreground block text-sm font-medium">
+          <label htmlFor={`${idPrefix}-context`} className="text-muted-foreground block text-sm font-medium">
             Kontekst (opcjonalnie)
           </label>
           <Textarea
-            id="add-context"
+            id={`${idPrefix}-context`}
             value={context}
             maxLength={MAX_TEXT_CHARS}
             disabled={busy}
@@ -296,12 +297,12 @@ export default function AddWord({ tagNames }: Props) {
           </ul>
 
           <div className="space-y-2">
-            <label htmlFor="add-tag" className="text-muted-foreground block text-sm font-medium">
+            <label htmlFor={`${idPrefix}-tag`} className="text-muted-foreground block text-sm font-medium">
               Tag (opcjonalnie)
             </label>
             <Input
-              id="add-tag"
-              list="add-tag-suggestions"
+              id={`${idPrefix}-tag`}
+              list={`${idPrefix}-tag-suggestions`}
               value={tagName}
               maxLength={MAX_TAG_CHARS}
               disabled={busy}
@@ -310,7 +311,7 @@ export default function AddWord({ tagNames }: Props) {
               }}
               placeholder="np. Lekcja 12 — podróże"
             />
-            <datalist id="add-tag-suggestions">
+            <datalist id={`${idPrefix}-tag-suggestions`}>
               {tagNames.map((name) => (
                 <option key={name} value={name} />
               ))}

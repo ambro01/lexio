@@ -255,9 +255,9 @@ Not applicable (no data).
 
 #### Manual
 
-- [ ] 1.4 `/add` without `OPENROUTER_API_KEY`: 503 message with no retry button
-- [ ] 1.5 `/add` network failure shows the message with a retry button
-- [ ] 1.6 Keyboard: word, context and tag fields show a visible focus ring; tag suggestions still work
+- [x] 1.4 `/add` without `OPENROUTER_API_KEY`: 503 message with no retry button
+- [x] 1.5 `/add` network failure shows the message with a retry button
+- [x] 1.6 Keyboard: word, context and tag fields show a visible focus ring; tag suggestions still work
 
 ### Phase 2: View on tokens
 
@@ -269,9 +269,9 @@ Not applicable (no data).
 
 #### Manual
 
-- [ ] 2.4 `/add` at desktop and 375 px: idle, filled (view/edit), corrected note, saved and saved-merged consistent with `/collection`
-- [ ] 2.5 Edit mode with an empty word: message in `destructive`, red fields, Save disabled
-- [ ] 2.6 `/generate` regression at desktop and 375 px: accepted card, rejected row, edit mode readable and consistent
+- [x] 2.4 `/add` at desktop and 375 px: idle, filled (view/edit), corrected note, saved and saved-merged consistent with `/collection`
+- [x] 2.5 Edit mode with an empty word: message in `destructive`, red fields, Save disabled
+- [x] 2.6 `/generate` regression at desktop and 375 px: accepted card, rejected row, edit mode readable and consistent
 
 ### Phase 3: States, guard and rule
 
@@ -285,6 +285,6 @@ Not applicable (no data).
 
 #### Manual
 
-- [ ] 3.6 `/dev/add-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason
-- [ ] 3.7 Edit mode on a kitchen-sink card screenshotted with a visible focus ring on a field
-- [ ] 3.8 Final `/generate` screenshot with no regression compared with phase 2
+- [x] 3.6 `/dev/add-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason
+- [x] 3.7 Edit mode on a kitchen-sink card screenshotted with a visible focus ring on a field
+- [x] 3.8 Final `/generate` screenshot with no regression compared with phase 2

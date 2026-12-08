@@ -1,7 +1,7 @@
 ---
 change_id: add-word-ui-contract
 title: Add word UI contract
-status: planned
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null

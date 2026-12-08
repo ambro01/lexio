@@ -11,7 +11,7 @@ export interface StateCase {
   note?: string;
 }
 
-function Case({ label, item: initial, allowReject, note }: StateCase) {
+function Case({ label, item: initial, allowReject, note, index }: StateCase & { index: number }) {
   const [item, setItem] = useState(initial);
   return (
     <figure className="flex flex-col gap-2">
@@ -19,7 +19,7 @@ function Case({ label, item: initial, allowReject, note }: StateCase) {
       <ul>
         <ProposalReviewItem
           item={item}
-          index={0}
+          index={index}
           disabled={false}
           allowReject={allowReject}
           note={note}
@@ -48,7 +48,7 @@ export default function ProposalReviewStates({ cases }: { cases: StateCase[] }) 
   return (
     <div className="space-y-6">
       {cases.map((c, i) => (
-        <Case key={String(i)} {...c} />
+        <Case key={String(i)} {...c} index={i} />
       ))}
     </div>
   );

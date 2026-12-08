@@ -56,7 +56,11 @@ export default function ProposalReviewItem({
   const problem = itemProblem(item);
   const idPrefix = `proposal-${String(index)}`;
   const problemId = `${idPrefix}-problem`;
-  const invalidProps = problem ? { "aria-invalid": true as const, "aria-describedby": problemId } : {};
+  // contentProblem checks empty word/translation first, then the meanings rules; the example is never checked.
+  const emptyWord = final.word.trim() === "";
+  const emptyTranslation = final.translation.trim() === "";
+  const fieldProps = (invalid: boolean) =>
+    problem ? { "aria-describedby": problemId, ...(invalid && { "aria-invalid": true as const }) } : {};
 
   if (decision !== "accept") {
     return (
@@ -85,7 +89,7 @@ export default function ProposalReviewItem({
   };
 
   return (
-    <li className="border-border bg-card space-y-3 rounded-xl border p-4">
+    <li className={`bg-card space-y-3 rounded-xl border p-4 ${problem ? "border-destructive/60" : "border-border"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-foreground text-lg font-semibold break-words">{final.word || original.word}</span>
         <Badge variant="secondary">{original.cefr}</Badge>
@@ -103,7 +107,7 @@ export default function ProposalReviewItem({
           <Field id={`${idPrefix}-word`} label="Słowo">
             <Input
               id={`${idPrefix}-word`}
-              {...invalidProps}
+              {...fieldProps(emptyWord)}
               disabled={disabled}
               value={final.word}
               maxLength={MAX_WORD_CHARS}
@@ -115,7 +119,7 @@ export default function ProposalReviewItem({
           <Field id={`${idPrefix}-translation`} label="Tłumaczenie">
             <Input
               id={`${idPrefix}-translation`}
-              {...invalidProps}
+              {...fieldProps(emptyTranslation)}
               disabled={disabled}
               value={final.translation}
               maxLength={MAX_TEXT_CHARS}
@@ -127,7 +131,7 @@ export default function ProposalReviewItem({
           <Field id={`${idPrefix}-meanings`} label="Inne znaczenia (jedno w linii)">
             <Textarea
               id={`${idPrefix}-meanings`}
-              {...invalidProps}
+              {...fieldProps(!emptyWord && !emptyTranslation)}
               disabled={disabled}
               value={final.additionalMeanings.join("\n")}
               rows={3}
@@ -139,7 +143,7 @@ export default function ProposalReviewItem({
           <Field id={`${idPrefix}-example`} label="Przykład">
             <Textarea
               id={`${idPrefix}-example`}
-              {...invalidProps}
+              {...fieldProps(false)}
               disabled={disabled}
               value={final.exampleSentence}
               maxLength={MAX_TEXT_CHARS}
