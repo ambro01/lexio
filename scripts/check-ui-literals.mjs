@@ -1,4 +1,4 @@
-// UI literal guard: the cleaned views (dashboard, collection, add) must use design tokens and role classes (`bg-card`,
+// UI literal guard: the cleaned views (dashboard, collection, add and generate) must use design tokens and role classes (`bg-card`,
 // `text-muted-foreground`, `text-primary`, ...), never Tailwind palette classes, colour literals or arbitrary px/rem
 // values. Scans a fixed file list and ignores CLI args (lint-staged appends staged file names):
 // node scripts/check-ui-literals.mjs
@@ -19,6 +19,12 @@ const FILES = [
   "src/components/lesson/ProposalReviewItem.tsx",
   "src/components/dev/ProposalReviewStates.tsx",
   "src/pages/dev/add-states.astro",
+  "src/pages/generate.astro",
+  "src/components/lesson/LessonGenerator.tsx",
+  "src/components/lesson/PdfLessonInput.tsx",
+  "src/components/lesson/TooEasyGroup.tsx",
+  "src/components/dev/GenerateDraftStates.tsx",
+  "src/pages/dev/generate-states.astro",
 ];
 const PALETTE =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black";

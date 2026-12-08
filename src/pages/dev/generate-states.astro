@@ -1,0 +1,235 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import LessonGenerator from "@/components/lesson/LessonGenerator";
+import GenerateDraftStates from "@/components/dev/GenerateDraftStates";
+import type { PdfText } from "@/components/lesson/PdfLessonInput";
+import { ErrorBox, Spinner } from "@/components/collection/shared";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { MAX_INPUT_WORDS } from "@/lib/ai/proposals";
+import { cn } from "@/lib/utils";
+import type { DraftItem } from "@/lib/review-draft";
+import type { ReviewProposal } from "@/types";
+
+// Dev-only kitchen sink for the state matrix of /generate (visual gate). Fixed props, no Supabase: a Generuj
+// fails without a session (401), which shows the island's error state without a retry. Outside dev the page
+// answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the no-misused-promises lint rule.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const tagNames = ["emocje", "podróże"];
+function proposal(word: string, translation: string, cefr: ReviewProposal["cefr"]): ReviewProposal {
+  return {
+    word,
+    translation,
+    additionalMeanings: [],
+    exampleSentence: `This sentence uses "${word}".`,
+    cefr,
+    inCollection: false,
+  };
+}
+function item(original: ReviewProposal, final?: Partial<ReviewProposal>): DraftItem {
+  const { word, translation, additionalMeanings, exampleSentence } = original;
+  return {
+    original,
+    final: { word, translation, additionalMeanings: [...additionalMeanings], exampleSentence, ...final },
+    decision: "accept",
+  };
+}
+const items: DraftItem[] = [
+  item(proposal("to wander", "wędrować", "B2")),
+  item(proposal("the cat", "kot", "A1")),
+  item(proposal("the house", "dom", "A1"), { word: "" }),
+  item(proposal("thoroughly", "gruntownie", "C1")),
+];
+const pdf: { label: string; result: PdfText }[] = [
+  {
+    label: "Plik PDF wczytany",
+    result: { text: "one two three", totalWords: 3, truncated: false, fileName: "lekcja-12.pdf" },
+  },
+  {
+    label: "Plik PDF obcięty (ostrzeżenie)",
+    result: { text: "one two three", totalWords: 4200, truncated: true, fileName: "dlugi-podrecznik.pdf" },
+  },
+  {
+    label: "Skan z nieczytelnymi stronami (ostrzeżenie)",
+    result: {
+      text: "one two three",
+      totalWords: 3,
+      truncated: false,
+      fileName: "skan.pdf",
+      scan: { pagesRead: 4, pages: 6, unreadablePages: [2, 5] },
+    },
+  },
+];
+
+const focusRing = "border-ring ring-ring/50 ring-3";
+const controls: { label: string; variant: "default" | "outline"; hover: string }[] = [
+  { label: "Generuj", variant: "default", hover: "bg-primary/90" },
+  { label: "Odrzuć szkic", variant: "outline", hover: "bg-input/50" },
+];
+
+const matrix = [
+  { state: "default", outcome: "pokazany — formularz (b) i szkic (d)" },
+  { state: "hover", outcome: "pokazany — statyczna klasa w tabeli kontrolek (e)" },
+  {
+    state: "focus-visible",
+    outcome: "pokazany — pierścień w tabeli (e); zakładki Tekst/PDF klawiaturą w (b), przełącznik grupy w (d)",
+  },
+  { state: "disabled", outcome: "pokazany — przyciski i pola w tabeli (e); „Generuj” bez tagu w (b)" },
+  {
+    state: "error",
+    outcome: "pokazany — błąd po „Generuj” bez sesji (b, 401, bez ponawiania), propozycja do poprawy (d), ErrorBox (e)",
+  },
+  { state: "empty", outcome: "pokazany — formularz bez podpowiedzi tagów i bez poziomu (c)" },
+  {
+    state: "loading",
+    outcome:
+      "pokazany — „Generuję…” po „Generuj” w (b), czytanie PDF po wybraniu pliku w (b), pasek „zapisywanie” (d), Spinner (e)",
+  },
+  {
+    state: "N/A",
+    outcome: "postęp odczytu skanu — wymaga zeskanowanego PDF i endpointu transkrypcji z sesją; nie do pokazania tutaj",
+  },
+];
+const shell = "bg-card text-card-foreground border-border w-full rounded-2xl border p-4 sm:p-8";
+---
+
+{enabled && (
+  <Layout title="Stany Nowa lekcja — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany „Nowa lekcja”</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz 7 stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Formularze" class="mt-8">
+        <h2 class="text-xl font-semibold">Formularze</h2>
+        <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-muted-foreground text-sm font-medium">
+              (b) Z podpowiedziami tagów, poziom B1
+            </figcaption>
+            <div class:list={shell}>
+              <LessonGenerator
+                userId="dev-generate-states-b"
+                tagNames={tagNames}
+                maxWords={MAX_INPUT_WORDS}
+                level="B1"
+                client:load
+              />
+            </div>
+          </figure>
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-muted-foreground text-sm font-medium">
+              (c) Bez podpowiedzi i bez poziomu (pusty)
+            </figcaption>
+            <div class:list={shell}>
+              <LessonGenerator
+                userId="dev-generate-states-c"
+                tagNames={[]}
+                maxWords={MAX_INPUT_WORDS}
+                level={null}
+                client:load
+              />
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-label="Szkic" class="mt-8">
+        <h2 class="text-xl font-semibold">(d) Szkic, pliki PDF i podsumowanie</h2>
+        <div class:list={cn(shell, "mt-4 max-w-3xl")}>
+          <GenerateDraftStates items={items} level="B1" pdf={pdf} client:load />
+        </div>
+      </section>
+
+      <section aria-label="Prymitywy" class="mt-8">
+        <h2 class="text-xl font-semibold">(e) Kontrolki</h2>
+        <div class="bg-card border-border mt-4 space-y-4 overflow-x-auto rounded-2xl border p-4">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted-foreground">
+              <tr>
+                <th scope="col" class="p-2 font-medium">
+                  Kontrolka
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Spoczynek
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Hover
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Focus-visible
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Disabled
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Loading
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {controls.map((control) => (
+                <tr class="border-border border-t">
+                  <th scope="row" class="p-2 font-medium">
+                    {control.variant}
+                  </th>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} className={control.hover}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} className={focusRing}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} disabled>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} disabled>
+                      <Spinner />
+                      {control.label}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <Input disabled value="Pole wyłączone" aria-label="Pole wyłączone" />
+            <Input aria-invalid="true" value="Pole z błędem" aria-label="Pole z błędem" />
+            <Textarea disabled value="Tekst wyłączony" aria-label="Tekst wyłączony" />
+            <Textarea aria-invalid="true" value="Tekst z błędem" aria-label="Tekst z błędem" />
+          </div>
+          <ErrorBox message="Nie udało się połączyć z serwerem. Spróbuj ponownie." onRetry={() => undefined} />
+          <ErrorBox message="Generowanie AI nie jest skonfigurowane." />
+        </div>
+      </section>
+    </main>
+  </Layout>
+)}
