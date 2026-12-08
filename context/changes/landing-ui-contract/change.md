@@ -22,3 +22,5 @@ UI change opened from `/10x-ui src/pages/index.astro`.
   - C4 accidental architecture — `Topbar.astro:5-19` signed-in branch is dead on `/`; anonymous branch shows "Not signed in" and duplicates the hero CTAs; 7 palette classes.
 - **Open decisions for plan:** remove vs tokenize Topbar; keep orbs/star field as token-driven decoration or drop; hero copy (source: `context/foundation/prd.md`). States: empty/loading likely N/A (static page); disabled/error to resolve (config `Banner` from `Layout`).
 - **Gate / guard:** kitchen sink `/dev/landing-states`; extend `FILES` in `scripts/check-ui-literals.mjs`; update `AGENTS.md` "UI contract".
+- **Follow-up:** tokenize `src/components/Banner.astro` — shared by every page through `Layout`, colours are hex literals in a scoped `<style>`.
+- **Follow-up:** translate and tokenize the auth pages (`src/pages/auth/*.astro`) — English copy with palette classes.

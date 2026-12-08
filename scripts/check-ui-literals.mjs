@@ -1,10 +1,13 @@
-// UI literal guard: the cleaned views (dashboard, collection, add and generate) must use design tokens and role classes (`bg-card`,
+// UI literal guard: the cleaned views (landing, dashboard, collection, add and generate) must use design tokens and role classes (`bg-card`,
 // `text-muted-foreground`, `text-primary`, ...), never Tailwind palette classes, colour literals or arbitrary px/rem
 // values. Scans a fixed file list and ignores CLI args (lint-staged appends staged file names):
 // node scripts/check-ui-literals.mjs
 import { readFile } from "node:fs/promises";
 
 const FILES = [
+  "src/pages/index.astro",
+  "src/components/Welcome.astro",
+  "src/pages/dev/landing-states.astro",
   "src/pages/dashboard.astro",
   "src/components/dashboard/DashboardView.astro",
   "src/pages/dev/dashboard-states.astro",

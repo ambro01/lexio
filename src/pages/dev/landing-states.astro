@@ -1,0 +1,158 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Banner from "@/components/Banner.astro";
+import Welcome from "@/components/Welcome.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+// Dev-only kitchen sink for the landing's state matrix (visual gate). Static, no Supabase.
+// Outside dev the page answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the
+// no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+// Static classes that reproduce what buttonVariants applies on :hover and :focus-visible, so both are visible
+// without a pointer or keyboard.
+const focusRing = "border-ring ring-ring/50 ring-3";
+const controls: {
+  label: string;
+  variant: "default" | "outline" | "ghost";
+  size: "sm" | "lg";
+  hover: string;
+}[] = [
+  { label: "Zaloguj się (nagłówek)", variant: "ghost", size: "sm", hover: "bg-accent/50" },
+  { label: "Załóż konto", variant: "default", size: "lg", hover: "bg-primary/90" },
+  { label: "Zaloguj się", variant: "outline", size: "lg", hover: "bg-input/50" },
+];
+
+const matrix = [
+  { state: "default", outcome: "pokazany — widok „Domyślny”" },
+  { state: "hover", outcome: "pokazany — statyczna klasa odpowiadająca :hover w sekcji „Kontrolki”" },
+  {
+    state: "focus-visible",
+    outcome: "pokazany — statyczna klasa pierścienia (ring) jak przy :focus-visible w sekcji „Kontrolki”",
+  },
+  {
+    state: "disabled",
+    outcome:
+      "tylko jako wzorzec wyglądu w sekcji „Kontrolki”; N/A na żywej stronie — żadna kontrolka nie bywa wyłączona",
+  },
+  { state: "error", outcome: "pokazany — widok „Błąd konfiguracji” (baner z Layout nad stroną)" },
+  { state: "empty", outcome: "N/A — strona jest statyczna, nie wyświetla żadnych danych" },
+  { state: "loading", outcome: "N/A — strona jest renderowana na serwerze, bez pobierania po stronie klienta" },
+];
+---
+
+{enabled && (
+  <Layout title="Stany strony głównej — Lexio (dev)">
+    <div class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany strony głównej</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz 7 stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Kontrolki w wymuszonych stanach" class="mt-8">
+        <h2 class="text-xl font-semibold">Kontrolki</h2>
+        <div class="bg-card border-border mt-4 overflow-x-auto rounded-2xl border p-4">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted-foreground">
+              <tr>
+                <th scope="col" class="p-2 font-medium">
+                  Kontrolka
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Spoczynek
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Hover
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Focus-visible
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Disabled (wzorzec)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {controls.map((control) => (
+                <tr class="border-border border-t">
+                  <th scope="row" class="p-2 font-medium">
+                    {control.variant} {control.size}
+                  </th>
+                  <td class="p-2">
+                    <button type="button" class:list={buttonVariants({ variant: control.variant, size: control.size })}>
+                      {control.label}
+                    </button>
+                  </td>
+                  <td class="p-2">
+                    <button
+                      type="button"
+                      class:list={cn(buttonVariants({ variant: control.variant, size: control.size }), control.hover)}
+                    >
+                      {control.label}
+                    </button>
+                  </td>
+                  <td class="p-2">
+                    <button
+                      type="button"
+                      class:list={cn(buttonVariants({ variant: control.variant, size: control.size }), focusRing)}
+                    >
+                      {control.label}
+                    </button>
+                  </td>
+                  <td class="p-2">
+                    <button
+                      type="button"
+                      disabled
+                      class:list={buttonVariants({ variant: control.variant, size: control.size })}
+                    >
+                      {control.label}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-label="Widok domyślny" class="mt-8">
+        <h2 class="text-xl font-semibold">Domyślny</h2>
+        <div class="border-border mt-4 overflow-hidden rounded-2xl border">
+          <Welcome />
+        </div>
+      </section>
+
+      <section aria-label="Widok błędu konfiguracji" class="mt-8">
+        <h2 class="text-xl font-semibold">Błąd konfiguracji</h2>
+        <p class="text-muted-foreground mt-1 text-sm">
+          Baner z Layout (poza kontraktem, wspólny dla wszystkich stron) nad stroną główną.
+        </p>
+        <div class="border-border mt-4 overflow-hidden rounded-2xl border">
+          <Banner variant="error">
+            <strong>Uwaga:</strong> Supabase nie jest skonfigurowany — ustaw SUPABASE_URL i SUPABASE_KEY.{" "}
+            <a href="https://supabase.com/docs" target="_blank" rel="noopener noreferrer">
+              Dokumentacja
+            </a>
+            .
+          </Banner>
+          <Welcome />
+        </div>
+      </section>
+    </div>
+  </Layout>
+)}

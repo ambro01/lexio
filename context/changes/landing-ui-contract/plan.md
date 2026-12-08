@@ -251,28 +251,28 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 1.1 `src/components/Topbar.astro` does not exist and `grep -rn "Topbar" src` returns nothing
-- [x] 1.2 The guard's regex finds 0 matches in `src/pages/index.astro` and `src/components/Welcome.astro`
-- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [x] 1.4 `npm run smoke` (when local Supabase runs) still passes "home renders" and "home redirects signed-in user"
+- [x] 1.1 `src/components/Topbar.astro` does not exist and `grep -rn "Topbar" src` returns nothing — 1abda96
+- [x] 1.2 The guard's regex finds 0 matches in `src/pages/index.astro` and `src/components/Welcome.astro` — 1abda96
+- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 1abda96
+- [x] 1.4 `npm run smoke` (when local Supabase runs) still passes "home renders" and "home redirects signed-in user" — 1abda96
 
 #### Manual
 
-- [x] 1.5 Screenshot of `/` anonymous at desktop and 375 px: Polish copy, header, hero, three cards, glow, no horizontal scroll
-- [x] 1.6 Keyboard Tab through header link and both CTAs: focus ring fully visible
-- [x] 1.7 User reviews and approves (or edits) the Polish copy
+- [x] 1.5 Screenshot of `/` anonymous at desktop and 375 px: Polish copy, header, hero, three cards, glow, no horizontal scroll — 1abda96
+- [x] 1.6 Keyboard Tab through header link and both CTAs: focus ring fully visible — 1abda96
+- [x] 1.7 User reviews and approves (or edits) the Polish copy — 1abda96
 
 ### Phase 2: States, guard and rule
 
 #### Automated
 
-- [ ] 2.1 `npm run check:ui-literals` passes and covers 23 files
-- [ ] 2.2 The guard fails on a temporary `text-blue-200` in `Welcome.astro` (check, then revert)
-- [ ] 2.3 Staging only `src/components/Welcome.astro` runs the guard in lint-staged
-- [ ] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [ ] 2.5 `/dev/landing-states` returns 404 in the production preview
+- [x] 2.1 `npm run check:ui-literals` passes and covers 23 files
+- [x] 2.2 The guard fails on a temporary `text-blue-200` in `Welcome.astro` (check, then revert)
+- [x] 2.3 Staging only `src/components/Welcome.astro` runs the guard in lint-staged
+- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 2.5 `/dev/landing-states` returns 404 in the production preview
 
 #### Manual
 
-- [ ] 2.6 `/dev/landing-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason; Banner + landing render as the error view
-- [ ] 2.7 Final `/` screenshot unchanged compared with phase 1
+- [x] 2.6 `/dev/landing-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason; Banner + landing render as the error view
+- [x] 2.7 Final `/` screenshot unchanged compared with phase 1
