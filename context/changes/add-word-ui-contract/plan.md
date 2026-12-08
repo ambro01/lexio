@@ -249,9 +249,9 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 1.1 `npm test` passes, including the new `canRetry` cases
-- [x] 1.2 `AddWord.tsx` defines no `postJson`, `Spinner`, `ErrorBox` or `inputClass` (grep)
-- [x] 1.3 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 1.1 `npm test` passes, including the new `canRetry` cases — 074cedd
+- [x] 1.2 `AddWord.tsx` defines no `postJson`, `Spinner`, `ErrorBox` or `inputClass` (grep) — 074cedd
+- [x] 1.3 `npm run lint`, `npx astro check` and `npm run build` pass — 074cedd
 
 #### Manual
 
@@ -263,9 +263,9 @@ Not applicable (no data).
 
 #### Automated
 
-- [ ] 2.1 Hard-coded scan on `add.astro`, `AddWord.tsx`, `ProposalReviewItem.tsx` = 0 hits
-- [ ] 2.2 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
-- [ ] 2.3 `LessonGenerator.tsx` has no changes
+- [x] 2.1 Hard-coded scan on `add.astro`, `AddWord.tsx`, `ProposalReviewItem.tsx` = 0 hits
+- [x] 2.2 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 2.3 `LessonGenerator.tsx` has no changes
 
 #### Manual
 

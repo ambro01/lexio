@@ -14,7 +14,7 @@ import {
   type ManualItem,
 } from "@/lib/manual-word";
 import { isEdited, itemProblem } from "@/lib/review-draft";
-import { canRetry, cn, isRecord } from "@/lib/utils";
+import { canRetry, isRecord } from "@/lib/utils";
 import type { AcceptSetResult, ReviewProposal } from "@/types";
 
 interface Props {
@@ -38,9 +38,6 @@ interface Fill {
 
 const IN_COLLECTION = "To słowo jest już w kolekcji.";
 
-const primaryClass = "rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500";
-const outlineClass = "border-white/20 bg-white/10 text-white hover:bg-white/20";
-
 interface WordFillResponse {
   proposal: ReviewProposal;
   typedWord: string;
@@ -63,6 +60,20 @@ function isAcceptSetResult(body: unknown): body is AcceptSetResult {
     typeof body.created === "number" &&
     typeof body.merged === "number" &&
     typeof body.rejected === "number"
+  );
+}
+
+export function SavedMessage({ word, merged, tagged }: { word: string; merged: boolean; tagged: boolean }) {
+  return merged ? (
+    <p className="text-foreground flex items-center gap-2 text-base font-semibold" role="status">
+      <Info className="text-primary size-5 shrink-0" />
+      {`„${word}” już było w kolekcji — treść nie została zmieniona${tagged ? " (dodano tag)" : ""}.`}
+    </p>
+  ) : (
+    <p className="text-foreground flex items-center gap-2 text-lg font-semibold" role="status">
+      <Check className="text-success size-5" />
+      Zapisano: {word}
+    </p>
   );
 }
 
@@ -173,18 +184,8 @@ export default function AddWord({ tagNames }: Props) {
   if (stage.name === "saved") {
     return (
       <div className="space-y-4">
-        {stage.merged ? (
-          <p className="flex items-center gap-2 text-base font-semibold text-white" role="status">
-            <Info className="size-5 shrink-0 text-amber-300" />
-            {`„${stage.word}” już było w kolekcji — treść nie została zmieniona${stage.tagged ? " (dodano tag)" : ""}.`}
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 text-lg font-semibold text-white" role="status">
-            <Check className="size-5 text-green-300" />
-            Zapisano: {stage.word}
-          </p>
-        )}
-        <Button type="button" onClick={addAnother} className={primaryClass}>
+        <SavedMessage word={stage.word} merged={stage.merged} tagged={stage.tagged} />
+        <Button type="button" onClick={addAnother}>
           <Plus className="size-4" />
           Dodaj kolejne
         </Button>
@@ -206,7 +207,7 @@ export default function AddWord({ tagNames }: Props) {
         }}
       >
         <div className="space-y-2">
-          <label htmlFor="add-word" className="block text-sm font-medium text-blue-100/80">
+          <label htmlFor="add-word" className="text-muted-foreground block text-sm font-medium">
             Słowo
           </label>
           <Input
@@ -224,7 +225,7 @@ export default function AddWord({ tagNames }: Props) {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="add-context" className="block text-sm font-medium text-blue-100/80">
+          <label htmlFor="add-context" className="text-muted-foreground block text-sm font-medium">
             Kontekst (opcjonalnie)
           </label>
           <Textarea
@@ -241,18 +242,13 @@ export default function AddWord({ tagNames }: Props) {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <Button
-            type="submit"
-            disabled={!canFill}
-            variant={fill ? "outline" : "default"}
-            className={fill ? outlineClass : primaryClass}
-          >
+          <Button type="submit" disabled={!canFill} variant={fill ? "outline" : "default"}>
             <Sparkles className="size-4" />
             {fill ? "Uzupełnij ponownie" : "Uzupełnij"}
           </Button>
 
           {filling && (
-            <span className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
+            <span className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
               <Spinner />
               Uzupełniam…
             </span>
@@ -300,7 +296,7 @@ export default function AddWord({ tagNames }: Props) {
           </ul>
 
           <div className="space-y-2">
-            <label htmlFor="add-tag" className="block text-sm font-medium text-blue-100/80">
+            <label htmlFor="add-tag" className="text-muted-foreground block text-sm font-medium">
               Tag (opcjonalnie)
             </label>
             <Input
@@ -328,19 +324,19 @@ export default function AddWord({ tagNames }: Props) {
               onClick={() => {
                 void save(fill);
               }}
-              className={cn(primaryClass, "flex-1 sm:flex-none")}
+              className="flex-1 sm:flex-none"
             >
               {saving ? <Spinner /> : <Save className="size-4" />}
               Zapisz
             </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={discard} className={outlineClass}>
+            <Button type="button" variant="outline" disabled={busy} onClick={discard}>
               <Trash2 className="size-4" />
               Odrzuć
             </Button>
           </div>
 
           {saveBlock && (
-            <p className="flex items-center gap-2 text-sm text-blue-100/70">
+            <p className="text-muted-foreground flex items-center gap-2 text-sm">
               <Info className="size-4 shrink-0" />
               {saveBlock}
             </p>
