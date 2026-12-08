@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleAlert, Info, RotateCcw, Save, Sparkles, Trash2 } from "lucide-react";
+import { Info, Save, Sparkles, Trash2 } from "lucide-react";
+import { ErrorBox, Spinner, requestJson } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useReviewDraft } from "@/components/hooks/useReviewDraft";
 import PdfLessonInput, { type PdfText } from "@/components/lesson/PdfLessonInput";
 import ProposalReviewItem from "@/components/lesson/ProposalReviewItem";
@@ -23,7 +26,7 @@ import {
   undoTooEasy,
   type ReviewDraft,
 } from "@/lib/review-draft";
-import { cn, isRecord } from "@/lib/utils";
+import { canRetry, cn, isRecord, nextTabIndex } from "@/lib/utils";
 import type { AcceptSetResult, CefrLevel, ReviewProposal } from "@/types";
 
 interface Props {
@@ -45,47 +48,15 @@ type Source = "text" | "pdf";
 const SOURCES: Source[] = ["text", "pdf"];
 const SOURCE_LABELS: Record<Source, string> = { text: "Tekst", pdf: "PDF" };
 
-type ApiResult<T> = { ok: true; data: T } | { ok: false; message: string };
-
-const NETWORK_ERROR = "Nie udało się połączyć z serwerem. Spróbuj ponownie.";
 const NO_PROPOSALS = "AI nie znalazło słów do nauki w tym tekście.";
 
-const inputClass =
-  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-blue-100/40 focus:border-purple-400 focus:outline-none";
 const primaryClass = "rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500";
 const outlineClass = "border-white/20 bg-white/10 text-white hover:bg-white/20";
 
-async function postJson<T>(
-  url: string,
-  payload: unknown,
-  isValid: (body: unknown) => body is T,
-): Promise<ApiResult<T>> {
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    return { ok: false, message: NETWORK_ERROR };
-  }
-
-  const serverError = `Błąd serwera (HTTP ${String(response.status)}). Spróbuj ponownie.`;
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return { ok: false, message: serverError };
-  }
-
-  if (response.ok && isValid(body)) {
-    return { ok: true, data: body };
-  }
-  if (isRecord(body) && typeof body.message === "string") {
-    return { ok: false, message: body.message };
-  }
-  return { ok: false, message: serverError };
+/** A failed request: its message, and whether repeating it can help (`canRetry`). */
+interface RequestError {
+  message: string;
+  retry: boolean;
 }
 
 interface GenerationResponse {
@@ -110,39 +81,6 @@ function isAcceptSetResult(body: unknown): body is AcceptSetResult {
     typeof body.created === "number" &&
     typeof body.merged === "number" &&
     typeof body.rejected === "number"
-  );
-}
-
-function ErrorBox({
-  message,
-  onRetry,
-  retryDisabled,
-}: {
-  message: string;
-  onRetry?: () => void;
-  retryDisabled?: boolean;
-}) {
-  return (
-    <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300"
-      role="alert"
-    >
-      <CircleAlert className="size-4 shrink-0" />
-      <span className="flex-1">{message}</span>
-      {onRetry && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onRetry}
-          disabled={retryDisabled}
-          className={outlineClass}
-        >
-          <RotateCcw className="size-4" />
-          Spróbuj ponownie
-        </Button>
-      )}
-    </div>
   );
 }
 
@@ -171,12 +109,13 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   const [source, setSource] = useState<Source>("text");
   const [pdf, setPdf] = useState<PdfText | null>(null);
   const [stage, setStage] = useState<Stage>({ name: "idle" });
-  const [generateError, setGenerateError] = useState<string | null>(null);
+  const [generateError, setGenerateError] = useState<RequestError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   // Transient: shown above the draft review, not stored with the draft and not restored on reload.
   const [skippedNotice, setSkippedNotice] = useState<string | null>(null);
-  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const [acceptError, setAcceptError] = useState<RequestError | null>(null);
   const mounted = useRef(true);
+  const tabRefs = useRef<Partial<Record<Source, HTMLButtonElement | null>>>({});
 
   const elapsedSeconds = useElapsedSeconds(stage.name === "generating");
 
@@ -209,13 +148,13 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
     setSkippedNotice(null);
     setStage({ name: "generating" });
     // No model is sent: the server uses the profile model (or the default) and reports it in meta.
-    const result = await postJson("/api/ai/proposals", { text: lessonText }, isGenerationResponse);
+    const result = await requestJson("/api/ai/proposals", "POST", { text: lessonText }, isGenerationResponse);
     if (!mounted.current) {
       return;
     }
     setStage({ name: "idle" });
     if (!result.ok) {
-      setGenerateError(result.message);
+      setGenerateError({ message: result.message, retry: canRetry(result.status) });
       return;
     }
     const skipped = result.data.meta.skippedKnown ?? 0;
@@ -232,13 +171,13 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   async function accept(current: ReviewDraft) {
     setAcceptError(null);
     setStage({ name: "saving" });
-    const result = await postJson("/api/proposal-sets", toAcceptRequest(current), isAcceptSetResult);
+    const result = await requestJson("/api/proposal-sets", "POST", toAcceptRequest(current), isAcceptSetResult);
     if (!mounted.current) {
       return;
     }
     if (!result.ok) {
       setStage({ name: "idle" });
-      setAcceptError(result.message);
+      setAcceptError({ message: result.message, retry: canRetry(result.status) });
       return;
     }
     clearDraft();
@@ -267,7 +206,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   if (!ready) {
     return (
       <p className="flex items-center gap-2 text-sm text-blue-100/70" role="status">
-        <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        <Spinner />
         Ładowanie…
       </p>
     );
@@ -338,11 +277,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
               }}
               className={cn(primaryClass, "flex-1 sm:flex-none")}
             >
-              {saving ? (
-                <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              ) : (
-                <Save className="size-4" />
-              )}
+              {saving ? <Spinner /> : <Save className="size-4" />}
               Akceptuj zestaw ({toSave})
             </Button>
             <Button type="button" variant="outline" disabled={saving} onClick={discard} className={outlineClass}>
@@ -355,11 +290,15 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
 
         {acceptError && (
           <ErrorBox
-            message={acceptError}
+            message={acceptError.message}
             retryDisabled={saving || !acceptable}
-            onRetry={() => {
-              void accept(draft);
-            }}
+            onRetry={
+              acceptError.retry
+                ? () => {
+                    void accept(draft);
+                  }
+                : undefined
+            }
           />
         )}
 
@@ -407,7 +346,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
         <label htmlFor="lesson-tag" className="block text-sm font-medium text-blue-100/80">
           Tag lekcji
         </label>
-        <input
+        <Input
           id="lesson-tag"
           list="lesson-tag-suggestions"
           value={tagName}
@@ -417,7 +356,6 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
             setTagName(e.target.value);
           }}
           placeholder="np. Lekcja 12 — podróże"
-          className={inputClass}
         />
         <datalist id="lesson-tag-suggestions">
           {tagNames.map((name) => (
@@ -437,14 +375,31 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
             type="button"
             role="tab"
             id={`lesson-tab-${tab}`}
+            ref={(element) => {
+              tabRefs.current[tab] = element;
+            }}
             aria-selected={source === tab}
             aria-controls={`lesson-panel-${tab}`}
+            tabIndex={source === tab ? 0 : -1}
             disabled={generating}
             onClick={() => {
               setSource(tab);
             }}
+            onKeyDown={(event) => {
+              if (generating) {
+                return;
+              }
+              const next = nextTabIndex(event.key, SOURCES.indexOf(source), SOURCES.length);
+              const target = next === null ? undefined : SOURCES.at(next);
+              if (target === undefined) {
+                return;
+              }
+              event.preventDefault();
+              setSource(target);
+              tabRefs.current[target]?.focus();
+            }}
             className={cn(
-              "rounded-md px-6 py-1.5 text-sm font-medium transition-colors disabled:opacity-50",
+              "focus-visible:ring-ring/50 rounded-md px-6 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 disabled:opacity-50",
               source === tab ? "bg-purple-600 text-white" : "text-blue-100/70 hover:bg-white/10 hover:text-white",
             )}
           >
@@ -464,7 +419,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
         <label htmlFor="lesson-text" className="block text-sm font-medium text-blue-100/80">
           Tekst lekcji
         </label>
-        <textarea
+        <Textarea
           id="lesson-text"
           value={text}
           disabled={generating}
@@ -473,7 +428,6 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
           }}
           rows={10}
           placeholder="Wklej tekst lekcji po angielsku…"
-          className={inputClass}
         />
         <p className={cn("text-right text-xs", overLimit ? "text-red-300" : "text-blue-100/60")}>
           {words} / {maxWords} słów
@@ -499,7 +453,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
 
         {generating && (
           <span className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
-            <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            <Spinner />
             Generuję… {elapsedSeconds} s
           </span>
         )}
@@ -514,11 +468,15 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
 
       {generateError && (
         <ErrorBox
-          message={generateError}
+          message={generateError.message}
           retryDisabled={!canGenerate}
-          onRetry={() => {
-            void generate();
-          }}
+          onRetry={
+            generateError.retry
+              ? () => {
+                  void generate();
+                }
+              : undefined
+          }
         />
       )}
     </div>

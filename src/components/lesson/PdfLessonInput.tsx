@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { CircleAlert, FileText, Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
+import { ErrorBox, Spinner } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
 import { countWords } from "@/lib/ai/proposals";
 import type { PdfFailure, PdfJsModule } from "@/lib/pdf/extract";
@@ -254,7 +255,7 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
 
       {status.name === "scanning" && (
         <p className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
-          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          <Spinner />
           {status.pages > 0
             ? `Odczytuję skan… strona ${String(status.page)} / ${String(status.pages)}`
             : "Odczytuję skan…"}
@@ -263,20 +264,13 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
 
       {status.name === "reading" && (
         <p className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
-          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          <Spinner />
           {status.pages > 0 ? `Czytam PDF… strona ${String(status.page)} / ${String(status.pages)}` : "Czytam PDF…"}
         </p>
       )}
 
-      {status.name === "error" && (
-        <p
-          className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300"
-          role="alert"
-        >
-          <CircleAlert className="size-4 shrink-0" />
-          {status.message}
-        </p>
-      )}
+      {/* No retry button: picking the file again is the retry. */}
+      {status.name === "error" && <ErrorBox message={status.message} />}
     </div>
   );
 }
