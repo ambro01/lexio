@@ -263,9 +263,9 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 2.1 Hard-coded scan on `add.astro`, `AddWord.tsx`, `ProposalReviewItem.tsx` = 0 hits
-- [x] 2.2 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
-- [x] 2.3 `LessonGenerator.tsx` has no changes
+- [x] 2.1 Hard-coded scan on `add.astro`, `AddWord.tsx`, `ProposalReviewItem.tsx` = 0 hits — 141af4b
+- [x] 2.2 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass — 141af4b
+- [x] 2.3 `LessonGenerator.tsx` has no changes — 141af4b
 
 #### Manual
 
@@ -277,11 +277,11 @@ Not applicable (no data).
 
 #### Automated
 
-- [ ] 3.1 `npm run check:ui-literals` passes and covers 14 files
-- [ ] 3.2 The guard fails on a temporary `text-red-300` in `ProposalReviewItem.tsx` (check, then revert)
-- [ ] 3.3 Staging only `CollectionCard.tsx` runs the guard in lint-staged
-- [ ] 3.4 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
-- [ ] 3.5 `/dev/add-states` returns 404 in the production preview
+- [x] 3.1 `npm run check:ui-literals` passes and covers 14 files
+- [x] 3.2 The guard fails on a temporary `text-red-300` in `ProposalReviewItem.tsx` (check, then revert)
+- [x] 3.3 Staging only `CollectionCard.tsx` runs the guard in lint-staged
+- [x] 3.4 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 3.5 `/dev/add-states` returns 404 in the production preview
 
 #### Manual
 

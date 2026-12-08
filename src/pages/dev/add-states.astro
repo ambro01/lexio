@@ -1,0 +1,206 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import AddWord, { SavedMessage } from "@/components/manual/AddWord";
+import ProposalReviewStates, { type StateCase } from "@/components/dev/ProposalReviewStates";
+import { ErrorBox, Spinner } from "@/components/collection/shared";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import type { ReviewProposal } from "@/types";
+
+// Dev-only kitchen sink for the state matrix of /add (visual gate). Fixed props, no Supabase: a fill or a save
+// fails without a session, which shows the island's error state. Outside dev the page answers 404 with an empty
+// body. A frontmatter `return` is avoided: it crashes the no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const tagNames = ["emocje", "podróże"];
+const proposal: ReviewProposal = {
+  word: "to wander",
+  translation: "wędrować",
+  additionalMeanings: ["błąkać się"],
+  exampleSentence: "We wandered through the old town.",
+  cefr: "B2",
+  inCollection: false,
+};
+const cases: StateCase[] = [
+  {
+    label: "Karta ręczna (widok) z notatką „poprawione z:”",
+    item: { original: proposal, final: { ...proposal }, decision: "accept" },
+    allowReject: false,
+    note: "poprawione z: wandering",
+  },
+  {
+    label: "Słowo już w kolekcji (bez edycji)",
+    item: { original: { ...proposal, inCollection: true }, final: { ...proposal }, decision: "accept" },
+    allowReject: false,
+  },
+  {
+    label: "Puste słowo — problem walidacji (aria-invalid). Kliknij „Edytuj”, aby zobaczyć pierścień focusu.",
+    item: { original: proposal, final: { ...proposal, word: "" }, decision: "accept" },
+    allowReject: false,
+  },
+  {
+    label: "Wariant /generate: zaakceptowana karta z przyciskami odrzucenia",
+    item: { original: proposal, final: { ...proposal }, decision: "accept" },
+    allowReject: true,
+  },
+  {
+    label: "Wariant /generate: odrzucony wiersz („Cofnij”)",
+    item: { original: proposal, final: { ...proposal }, decision: "reject_known" },
+    allowReject: true,
+  },
+];
+
+const focusRing = "border-ring ring-ring/50 ring-3";
+const controls: { label: string; variant: "default" | "outline"; hover: string }[] = [
+  { label: "Zapisz", variant: "default", hover: "bg-primary/90" },
+  { label: "Edytuj", variant: "outline", hover: "bg-input/50" },
+];
+
+const matrix = [
+  { state: "default", outcome: "pokazany — formularz (b) i karty (d)" },
+  { state: "hover", outcome: "pokazany — statyczna klasa w tabeli kontrolek (f)" },
+  {
+    state: "focus-visible",
+    outcome: "pokazany — pierścień w tabeli (f); tryb edycji karty po kliknięciu „Edytuj” (d)",
+  },
+  { state: "disabled", outcome: "pokazany — przyciski i pole w tabeli (f)" },
+  { state: "error", outcome: "pokazany — błąd po „Uzupełnij” bez sesji (b), problem karty (d), ErrorBox (f)" },
+  { state: "empty", outcome: "pokazany — formularz bez podpowiedzi tagów (c)" },
+  { state: "loading", outcome: "pokazany — „Uzupełniam…” po kliknięciu w (b); Spinner w przycisku (f)" },
+];
+const shell = "bg-card text-card-foreground border-border w-full rounded-2xl border p-4 sm:p-8";
+---
+
+{enabled && (
+  <Layout title="Stany Dodaj słowo — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany „Dodaj słowo”</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz 7 stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Widoki" class="mt-8">
+        <h2 class="text-xl font-semibold">Widoki</h2>
+        <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-muted-foreground text-sm font-medium">
+              (b) Formularz z podpowiedziami tagów
+            </figcaption>
+            <div class:list={shell}>
+              <AddWord tagNames={tagNames} client:load />
+            </div>
+          </figure>
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-muted-foreground text-sm font-medium">
+              (c) Formularz bez podpowiedzi (pusty)
+            </figcaption>
+            <div class:list={shell}>
+              <AddWord tagNames={[]} client:load />
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-label="Karty" class="mt-8">
+        <h2 class="text-xl font-semibold">(d) Karty</h2>
+        <div class:list={cn(shell, "mt-4 max-w-xl")}>
+          <ProposalReviewStates cases={cases} client:load />
+        </div>
+      </section>
+
+      <section aria-label="Zapisano" class="mt-8">
+        <h2 class="text-xl font-semibold">(e) Zapisano</h2>
+        <div class:list={cn(shell, "mt-4 max-w-xl space-y-4")}>
+          <SavedMessage word="to wander" merged={false} tagged={false} />
+          <SavedMessage word="to wander" merged={true} tagged={true} />
+        </div>
+      </section>
+
+      <section aria-label="Prymitywy" class="mt-8">
+        <h2 class="text-xl font-semibold">(f) Kontrolki</h2>
+        <div class="bg-card border-border mt-4 space-y-4 overflow-x-auto rounded-2xl border p-4">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted-foreground">
+              <tr>
+                <th scope="col" class="p-2 font-medium">
+                  Kontrolka
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Spoczynek
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Hover
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Focus-visible
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Disabled
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Loading
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {controls.map((control) => (
+                <tr class="border-border border-t">
+                  <th scope="row" class="p-2 font-medium">
+                    {control.variant}
+                  </th>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} className={control.hover}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} className={focusRing}>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} disabled>
+                      {control.label}
+                    </Button>
+                  </td>
+                  <td class="p-2">
+                    <Button type="button" size="sm" variant={control.variant} disabled>
+                      <Spinner />
+                      {control.label}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <Input disabled value="Pole wyłączone" aria-label="Pole wyłączone" />
+            <Input aria-invalid="true" value="Pole z błędem" aria-label="Pole z błędem" />
+          </div>
+          <ErrorBox message="Nie udało się połączyć z serwerem. Spróbuj ponownie." onRetry={() => undefined} />
+          <ErrorBox message="Uzupełnianie AI nie jest skonfigurowane." />
+        </div>
+      </section>
+    </main>
+  </Layout>
+)}

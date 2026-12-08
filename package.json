@@ -71,7 +71,7 @@
     "*.{json,css,md}": [
       "prettier --write"
     ],
-    "{src/pages/dashboard.astro,src/components/dashboard/**,src/pages/dev/dashboard-states.astro}": [
+    "{src/pages/dashboard.astro,src/components/dashboard/**,src/pages/dev/dashboard-states.astro,src/pages/collection.astro,src/components/collection/**,src/pages/dev/collection-states.astro,src/pages/add.astro,src/components/manual/AddWord.tsx,src/components/lesson/ProposalReviewItem.tsx,src/components/dev/ProposalReviewStates.tsx,src/pages/dev/add-states.astro}": [
       "node scripts/check-ui-literals.mjs"
     ]
   },
