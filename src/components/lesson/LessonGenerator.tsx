@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Info, Save, Sparkles, Trash2 } from "lucide-react";
 import { ErrorBox, Spinner, requestJson } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
@@ -50,9 +50,6 @@ const SOURCE_LABELS: Record<Source, string> = { text: "Tekst", pdf: "PDF" };
 
 const NO_PROPOSALS = "AI nie znalazło słów do nauki w tym tekście.";
 
-const primaryClass = "rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500";
-const outlineClass = "border-white/20 bg-white/10 text-white hover:bg-white/20";
-
 /** A failed request: its message, and whether repeating it can help (`canRetry`). */
 interface RequestError {
   message: string;
@@ -81,6 +78,75 @@ function isAcceptSetResult(body: unknown): body is AcceptSetResult {
     typeof body.created === "number" &&
     typeof body.merged === "number" &&
     typeof body.rejected === "number"
+  );
+}
+
+/** The sticky bar above the draft review: tag, counts and the set actions. */
+export function DraftHeader({
+  tagName,
+  toSave,
+  rejected,
+  acceptable,
+  saving,
+  onAccept,
+  onDiscard,
+}: {
+  tagName: string;
+  toSave: number;
+  rejected: number;
+  acceptable: boolean;
+  saving: boolean;
+  onAccept: () => void;
+  onDiscard: () => void;
+}) {
+  // A solid background role: card/muted are translucent under .dark, so scrolled cards would show through.
+  return (
+    <div className="border-border bg-background/80 sticky top-0 z-10 -mx-4 space-y-3 border-b px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-muted-foreground text-sm">
+          Tag: <span className="text-foreground font-semibold">{tagName}</span>
+        </p>
+        <p className="text-muted-foreground text-xs">
+          Do zapisania: {toSave} · Odrzucone: {rejected}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={saving || !acceptable} onClick={onAccept} className="flex-1 sm:flex-none">
+          {saving ? <Spinner /> : <Save className="size-4" />}
+          Akceptuj zestaw ({toSave})
+        </Button>
+        <Button type="button" variant="outline" disabled={saving} onClick={onDiscard}>
+          <Trash2 className="size-4" />
+          Odrzuć szkic
+        </Button>
+      </div>
+      {!acceptable && <p className="text-destructive text-xs">Popraw zaznaczone propozycje, aby zapisać zestaw.</p>}
+    </div>
+  );
+}
+
+/** The summary after a saved set. */
+export function DoneSummary({
+  tagName,
+  result,
+  onNewLesson,
+}: {
+  tagName: string;
+  result: AcceptSetResult;
+  onNewLesson: () => void;
+}) {
+  const { created, merged, rejected } = result;
+  return (
+    <div className="space-y-4">
+      <p className="text-foreground text-lg font-semibold">Zapisano lekcję „{tagName}”.</p>
+      <p className="text-muted-foreground text-sm">
+        Nowe fiszki: {created} · Dodano tag do istniejących: {merged} · Odrzucone: {rejected}
+      </p>
+      <Button type="button" onClick={onNewLesson}>
+        <Sparkles className="size-4" />
+        Nowa lekcja
+      </Button>
+    </div>
   );
 }
 
@@ -116,6 +182,15 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   const [acceptError, setAcceptError] = useState<RequestError | null>(null);
   const mounted = useRef(true);
   const tabRefs = useRef<Partial<Record<Source, HTMLButtonElement | null>>>({});
+  // Unique per instance, so two generators on one page (the kitchen sink) do not share ids.
+  const baseId = useId();
+  const ids = {
+    tag: `${baseId}-tag`,
+    tagSuggestions: `${baseId}-tag-suggestions`,
+    text: `${baseId}-text`,
+    tab: (tab: Source) => `${baseId}-tab-${tab}`,
+    panel: (tab: Source) => `${baseId}-panel-${tab}`,
+  };
 
   const elapsedSeconds = useElapsedSeconds(stage.name === "generating");
 
@@ -205,7 +280,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
 
   if (!ready) {
     return (
-      <p className="flex items-center gap-2 text-sm text-blue-100/70" role="status">
+      <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
         <Spinner />
         Ładowanie…
       </p>
@@ -213,19 +288,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   }
 
   if (stage.name === "done") {
-    const { created, merged, rejected } = stage.result;
-    return (
-      <div className="space-y-4">
-        <p className="text-lg font-semibold text-white">Zapisano lekcję „{stage.tagName}”.</p>
-        <p className="text-sm text-blue-100/80">
-          Nowe fiszki: {created} · Dodano tag do istniejących: {merged} · Odrzucone: {rejected}
-        </p>
-        <Button type="button" onClick={startNewLesson} className={primaryClass}>
-          <Sparkles className="size-4" />
-          Nowa lekcja
-        </Button>
-      </div>
-    );
+    return <DoneSummary tagName={stage.tagName} result={stage.result} onNewLesson={startNewLesson} />;
   }
 
   if (draft) {
@@ -259,34 +322,17 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
     };
     return (
       <div className="space-y-4">
-        <div className="sticky top-0 z-10 -mx-4 space-y-3 border-b border-white/10 bg-slate-900/80 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm text-blue-100/80">
-              Tag: <span className="font-semibold text-white">{draft.tagName}</span>
-            </p>
-            <p className="text-xs text-blue-100/60">
-              Do zapisania: {toSave} · Odrzucone: {rejected}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              disabled={saving || !acceptable}
-              onClick={() => {
-                void accept(draft);
-              }}
-              className={cn(primaryClass, "flex-1 sm:flex-none")}
-            >
-              {saving ? <Spinner /> : <Save className="size-4" />}
-              Akceptuj zestaw ({toSave})
-            </Button>
-            <Button type="button" variant="outline" disabled={saving} onClick={discard} className={outlineClass}>
-              <Trash2 className="size-4" />
-              Odrzuć szkic
-            </Button>
-          </div>
-          {!acceptable && <p className="text-xs text-red-300">Popraw zaznaczone propozycje, aby zapisać zestaw.</p>}
-        </div>
+        <DraftHeader
+          tagName={draft.tagName}
+          toSave={toSave}
+          rejected={rejected}
+          acceptable={acceptable}
+          saving={saving}
+          onAccept={() => {
+            void accept(draft);
+          }}
+          onDiscard={discard}
+        />
 
         {acceptError && (
           <ErrorBox
@@ -303,16 +349,16 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
         )}
 
         {skippedNotice && (
-          <p className="flex items-center gap-2 text-sm text-blue-100/70" role="status">
+          <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
             <Info className="size-4 shrink-0" />
             {skippedNotice}
           </p>
         )}
 
         {draft.level === null && (
-          <p className="flex items-center gap-2 text-sm text-blue-100/70">
+          <p className="text-muted-foreground flex items-center gap-2 text-sm">
             <Info className="size-4 shrink-0" />
-            <a href="/profile" className="text-purple-300 hover:underline">
+            <a href="/profile" className="text-primary hover:underline">
               Ustaw swój poziom w profilu, aby grupować zbyt łatwe słowa
             </a>
           </p>
@@ -343,12 +389,12 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <label htmlFor="lesson-tag" className="block text-sm font-medium text-blue-100/80">
+        <label htmlFor={ids.tag} className="text-muted-foreground block text-sm font-medium">
           Tag lekcji
         </label>
         <Input
-          id="lesson-tag"
-          list="lesson-tag-suggestions"
+          id={ids.tag}
+          list={ids.tagSuggestions}
           value={tagName}
           maxLength={MAX_TAG_CHARS}
           disabled={generating}
@@ -357,7 +403,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
           }}
           placeholder="np. Lekcja 12 — podróże"
         />
-        <datalist id="lesson-tag-suggestions">
+        <datalist id={ids.tagSuggestions}>
           {tagNames.map((name) => (
             <option key={name} value={name} />
           ))}
@@ -367,19 +413,19 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
       <div
         role="tablist"
         aria-label="Źródło lekcji"
-        className="grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-white/5 p-1 sm:inline-grid"
+        className="border-border bg-muted grid grid-cols-2 gap-1 rounded-lg border p-1 sm:inline-grid"
       >
         {SOURCES.map((tab) => (
           <button
             key={tab}
             type="button"
             role="tab"
-            id={`lesson-tab-${tab}`}
+            id={ids.tab(tab)}
             ref={(element) => {
               tabRefs.current[tab] = element;
             }}
             aria-selected={source === tab}
-            aria-controls={`lesson-panel-${tab}`}
+            aria-controls={ids.panel(tab)}
             tabIndex={source === tab ? 0 : -1}
             disabled={generating}
             onClick={() => {
@@ -400,7 +446,9 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
             }}
             className={cn(
               "focus-visible:ring-ring/50 rounded-md px-6 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 disabled:opacity-50",
-              source === tab ? "bg-purple-600 text-white" : "text-blue-100/70 hover:bg-white/10 hover:text-white",
+              source === tab
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >
             {SOURCE_LABELS[tab]}
@@ -411,16 +459,16 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
       {/* Both panels stay mounted, so each tab keeps its state when switching. */}
       <div
         role="tabpanel"
-        id="lesson-panel-text"
-        aria-labelledby="lesson-tab-text"
+        id={ids.panel("text")}
+        aria-labelledby={ids.tab("text")}
         hidden={source !== "text"}
         className="space-y-2"
       >
-        <label htmlFor="lesson-text" className="block text-sm font-medium text-blue-100/80">
+        <label htmlFor={ids.text} className="text-muted-foreground block text-sm font-medium">
           Tekst lekcji
         </label>
         <Textarea
-          id="lesson-text"
+          id={ids.text}
           value={text}
           disabled={generating}
           onChange={(e) => {
@@ -429,12 +477,12 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
           rows={10}
           placeholder="Wklej tekst lekcji po angielsku…"
         />
-        <p className={cn("text-right text-xs", overLimit ? "text-red-300" : "text-blue-100/60")}>
+        <p className={cn("text-right text-xs", overLimit ? "text-destructive" : "text-muted-foreground")}>
           {words} / {maxWords} słów
         </p>
       </div>
 
-      <div role="tabpanel" id="lesson-panel-pdf" aria-labelledby="lesson-tab-pdf" hidden={source !== "pdf"}>
+      <div role="tabpanel" id={ids.panel("pdf")} aria-labelledby={ids.tab("pdf")} hidden={source !== "pdf"}>
         <PdfLessonInput disabled={generating} result={pdf} onText={onPdfText} />
       </div>
 
@@ -445,14 +493,13 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
             void generate();
           }}
           disabled={!canGenerate}
-          className={primaryClass}
         >
           <Sparkles className="size-4" />
           Generuj
         </Button>
 
         {generating && (
-          <span className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
+          <span className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
             <Spinner />
             Generuję… {elapsedSeconds} s
           </span>
@@ -460,7 +507,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
       </div>
 
       {notice && (
-        <p className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-blue-100/80">
+        <p className="border-border bg-muted text-muted-foreground flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
           <Info className="size-4 shrink-0" />
           {notice}
         </p>

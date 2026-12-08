@@ -1,11 +1,11 @@
-import { useRef, useState, type ChangeEvent } from "react";
-import { FileText, Upload } from "lucide-react";
+import { useId, useRef, useState, type ChangeEvent } from "react";
+import { FileText, TriangleAlert, Upload } from "lucide-react";
 import { ErrorBox, Spinner } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
 import { countWords } from "@/lib/ai/proposals";
 import type { PdfFailure, PdfJsModule } from "@/lib/pdf/extract";
 import type { PageTranscription, ScanFailure } from "@/lib/pdf/scan";
-import { cn, isRecord } from "@/lib/utils";
+import { isRecord } from "@/lib/utils";
 
 export interface PdfText {
   text: string;
@@ -76,12 +76,21 @@ async function transcribePage(image: string): Promise<PageTranscription> {
   return { ok: false, message: SCAN_REQUEST_FAILED };
 }
 
-const outlineClass = "border-white/20 bg-white/10 text-white hover:bg-white/20";
+/** A muted line with a warning icon: no warning token exists, the icon carries the emphasis. */
+function Warning({ children }: { children: string }) {
+  return (
+    <p className="text-muted-foreground flex items-center gap-2">
+      <TriangleAlert className="text-primary size-4 shrink-0" />
+      {children}
+    </p>
+  );
+}
 
 /** The PDF tab: reads the picked file in memory only (nothing is uploaded) and hands its lesson text to the form. */
 export default function PdfLessonInput({ disabled, result, onText }: Props) {
   const [status, setStatus] = useState<Status>({ name: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   // Only the latest pick may report its result.
   const pickId = useRef(0);
 
@@ -197,7 +206,7 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
     <div className="space-y-3">
       <input
         ref={inputRef}
-        id="lesson-pdf"
+        id={inputId}
         type="file"
         accept="application/pdf,.pdf"
         disabled={disabled || reading}
@@ -208,34 +217,25 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
       />
 
       {result && !reading ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
-          <FileText className="size-4 shrink-0 text-purple-300" />
+        <div className="border-border bg-muted flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 text-sm">
+          <FileText className="text-primary size-4 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-white">{result.fileName}</p>
-            <p className={cn(result.truncated ? "text-amber-200" : "text-blue-100/60")}>
-              {result.truncated
-                ? `Użyto pierwszych ${String(countWords(result.text))} z ${String(result.totalWords)} słów`
-                : `${String(result.totalWords)} słów`}
-            </p>
+            <p className="text-foreground truncate font-medium">{result.fileName}</p>
+            {result.truncated ? (
+              <Warning>{`Użyto pierwszych ${String(countWords(result.text))} z ${String(result.totalWords)} słów`}</Warning>
+            ) : (
+              <p className="text-muted-foreground">{`${String(result.totalWords)} słów`}</p>
+            )}
             {result.scan && (
-              <p className="text-blue-100/60">
+              <p className="text-muted-foreground">
                 {`Odczytano skan: ${String(result.scan.pagesRead)} z ${String(result.scan.pages)} stron`}
               </p>
             )}
             {result.scan && result.scan.unreadablePages.length > 0 && (
-              <p className="text-amber-200">
-                {`Nie udało się odczytać stron: ${result.scan.unreadablePages.join(", ")}`}
-              </p>
+              <Warning>{`Nie udało się odczytać stron: ${result.scan.unreadablePages.join(", ")}`}</Warning>
             )}
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            onClick={pickFile}
-            className={outlineClass}
-          >
+          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={pickFile}>
             <Upload className="size-4" />
             Zmień plik
           </Button>
@@ -246,7 +246,7 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
           variant="outline"
           disabled={disabled || reading}
           onClick={pickFile}
-          className={cn(outlineClass, "h-auto w-full border-dashed py-6")}
+          className="h-auto w-full border-dashed py-6"
         >
           <Upload className="size-4" />
           Wybierz plik PDF
@@ -254,7 +254,7 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
       )}
 
       {status.name === "scanning" && (
-        <p className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
+        <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
           <Spinner />
           {status.pages > 0
             ? `Odczytuję skan… strona ${String(status.page)} / ${String(status.pages)}`
@@ -263,7 +263,7 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
       )}
 
       {status.name === "reading" && (
-        <p className="flex items-center gap-2 text-sm text-blue-100/80" role="status">
+        <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
           <Spinner />
           {status.pages > 0 ? `Czytam PDF… strona ${String(status.page)} / ${String(status.pages)}` : "Czytam PDF…"}
         </p>

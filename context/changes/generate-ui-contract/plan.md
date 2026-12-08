@@ -280,9 +280,9 @@ Not applicable (no data; localStorage draft format unchanged).
 
 #### Automated
 
-- [x] 1.1 `npm test` passes, including the new `nextTabIndex` cases
-- [x] 1.2 `LessonGenerator.tsx` defines no `postJson`, `ErrorBox`, `inputClass` or `NETWORK_ERROR`, and no lesson file contains `border-t-white` (grep)
-- [x] 1.3 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 1.1 `npm test` passes, including the new `nextTabIndex` cases — 1fa697e
+- [x] 1.2 `LessonGenerator.tsx` defines no `postJson`, `ErrorBox`, `inputClass` or `NETWORK_ERROR`, and no lesson file contains `border-t-white` (grep) — 1fa697e
+- [x] 1.3 `npm run lint`, `npx astro check` and `npm run build` pass — 1fa697e
 
 #### Manual
 
@@ -295,10 +295,10 @@ Not applicable (no data; localStorage draft format unchanged).
 
 #### Automated
 
-- [ ] 2.1 Hard-coded scan on `generate.astro`, `LessonGenerator.tsx`, `PdfLessonInput.tsx`, `TooEasyGroup.tsx` = 0 hits
-- [ ] 2.2 No literal `id="lesson-` or `"too-easy-items"` left in `src/components/lesson/` (grep)
-- [ ] 2.3 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
-- [ ] 2.4 `ProposalReviewItem.tsx` has no changes
+- [x] 2.1 Hard-coded scan on `generate.astro`, `LessonGenerator.tsx`, `PdfLessonInput.tsx`, `TooEasyGroup.tsx` = 0 hits
+- [x] 2.2 No literal `id="lesson-` or `"too-easy-items"` left in `src/components/lesson/` (grep)
+- [x] 2.3 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 2.4 `ProposalReviewItem.tsx` has no changes
 
 #### Manual
 
