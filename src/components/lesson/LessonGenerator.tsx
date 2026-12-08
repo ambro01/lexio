@@ -182,7 +182,8 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   const [acceptError, setAcceptError] = useState<RequestError | null>(null);
   const mounted = useRef(true);
   const tabRefs = useRef<Partial<Record<Source, HTMLButtonElement | null>>>({});
-  // Unique per instance, so two generators on one page (the kitchen sink) do not share ids.
+  // Form-field ids, unique per instance so two generators on one page (the kitchen sink) do not share them.
+  // The review cards (ProposalReviewItem) still build ids from the list index.
   const baseId = useId();
   const ids = {
     tag: `${baseId}-tag`,

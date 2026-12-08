@@ -39,4 +39,8 @@ describe("nextTabIndex", () => {
   it("ignores an unrelated key", () => {
     expect(nextTabIndex("Enter", 1, 3)).toBeNull();
   });
+
+  it.each(["ArrowRight", "ArrowLeft", "Home", "End"])("returns null for %s when there are no tabs", (key) => {
+    expect(nextTabIndex(key, 0, 0)).toBeNull();
+  });
 });

@@ -1,7 +1,7 @@
 ---
 change_id: generate-ui-contract
 title: Generate UI contract
-status: implemented
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null

@@ -20,6 +20,9 @@ export function canRetry(status: number | null): boolean {
  * a tab navigation key.
  */
 export function nextTabIndex(key: string, current: number, count: number): number | null {
+  if (count <= 0) {
+    return null;
+  }
   switch (key) {
     case "ArrowRight":
       return (current + 1) % count;

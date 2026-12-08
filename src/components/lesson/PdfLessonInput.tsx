@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { FileText, TriangleAlert, Upload } from "lucide-react";
 import { ErrorBox, Spinner } from "@/components/collection/shared";
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,6 @@ function Warning({ children }: { children: string }) {
 export default function PdfLessonInput({ disabled, result, onText }: Props) {
   const [status, setStatus] = useState<Status>({ name: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
-  const inputId = useId();
   // Only the latest pick may report its result.
   const pickId = useRef(0);
 
@@ -206,7 +205,6 @@ export default function PdfLessonInput({ disabled, result, onText }: Props) {
     <div className="space-y-3">
       <input
         ref={inputRef}
-        id={inputId}
         type="file"
         accept="application/pdf,.pdf"
         disabled={disabled || reading}

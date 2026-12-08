@@ -15,6 +15,9 @@ import type { ReviewProposal } from "@/types";
 // Dev-only kitchen sink for the state matrix of /generate (visual gate). Fixed props, no Supabase: a Generuj
 // fails without a session (401), which shows the island's error state without a retry. Outside dev the page
 // answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the no-misused-promises lint rule.
+// Sign out before using it: the session cookie reaches /dev/*, so when signed in, Generuj in (b)/(c) calls the real
+// AI endpoint and "Akceptuj zestaw" writes flashcards to your collection. A draft made there is kept in localStorage
+// and replaces the form on reload; "Odrzuć szkic" resets (b)/(c).
 const enabled = import.meta.env.DEV;
 if (!enabled) {
   Astro.response.status = 404;

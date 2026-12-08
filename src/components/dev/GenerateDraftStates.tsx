@@ -1,14 +1,14 @@
 // Dev-only wrapper for the /dev/generate-states kitchen sink: Astro cannot pass callbacks to a hydrated island, so
 // this keeps the draft and the PDF results locally and wires the handlers of the /generate presentational pieces.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { DoneSummary, DraftHeader } from "@/components/lesson/LessonGenerator";
 import PdfLessonInput, { type PdfText } from "@/components/lesson/PdfLessonInput";
 import ProposalReviewItem from "@/components/lesson/ProposalReviewItem";
 import TooEasyGroup from "@/components/lesson/TooEasyGroup";
+import { skippedNotice } from "@/lib/ai/known-words";
 import {
   DRAFT_VERSION,
-  canAccept,
   counts,
   editItem,
   rejectTooEasy,
@@ -28,7 +28,7 @@ interface Props {
   pdf: { label: string; result: PdfText }[];
 }
 
-function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="text-muted-foreground text-sm font-medium">{label}</figcaption>
@@ -100,12 +100,12 @@ export default function GenerateDraftStates({ items, level, pdf }: Props) {
           onDiscard={noop}
         />
       </Labelled>
-      <Labelled label="Pasek szkicu — blokada (z bieżącego szkicu: popraw propozycję „the house”, aby odblokować)">
+      <Labelled label="Pasek szkicu — blokada (propozycja do poprawy)">
         <DraftHeader
           tagName={draft.tagName}
           toSave={toSave}
           rejected={rejected}
-          acceptable={canAccept(draft)}
+          acceptable={false}
           saving={false}
           onAccept={noop}
           onDiscard={noop}
@@ -127,7 +127,7 @@ export default function GenerateDraftStates({ items, level, pdf }: Props) {
         <div className="space-y-2">
           <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
             <Info className="size-4 shrink-0" />
-            Pominięto 3 słowa, które już znasz.
+            {skippedNotice(3, items.length)}
           </p>
           <p className="text-muted-foreground flex items-center gap-2 text-sm">
             <Info className="size-4 shrink-0" />
