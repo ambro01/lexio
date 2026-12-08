@@ -277,11 +277,11 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 3.1 `npm run check:ui-literals` passes and covers 14 files
-- [x] 3.2 The guard fails on a temporary `text-red-300` in `ProposalReviewItem.tsx` (check, then revert)
-- [x] 3.3 Staging only `CollectionCard.tsx` runs the guard in lint-staged
-- [x] 3.4 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass
-- [x] 3.5 `/dev/add-states` returns 404 in the production preview
+- [x] 3.1 `npm run check:ui-literals` passes and covers 14 files — 0d01382
+- [x] 3.2 The guard fails on a temporary `text-red-300` in `ProposalReviewItem.tsx` (check, then revert) — 0d01382
+- [x] 3.3 Staging only `CollectionCard.tsx` runs the guard in lint-staged — 0d01382
+- [x] 3.4 `npm test`, `npm run lint`, `npx astro check` and `npm run build` pass — 0d01382
+- [x] 3.5 `/dev/add-states` returns 404 in the production preview — 0d01382
 
 #### Manual
 
