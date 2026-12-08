@@ -266,13 +266,13 @@ Not applicable (no data).
 
 #### Automated
 
-- [x] 2.1 `npm run check:ui-literals` passes and covers 23 files
-- [x] 2.2 The guard fails on a temporary `text-blue-200` in `Welcome.astro` (check, then revert)
-- [x] 2.3 Staging only `src/components/Welcome.astro` runs the guard in lint-staged
-- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [x] 2.5 `/dev/landing-states` returns 404 in the production preview
+- [x] 2.1 `npm run check:ui-literals` passes and covers 23 files — 68f5f7d
+- [x] 2.2 The guard fails on a temporary `text-blue-200` in `Welcome.astro` (check, then revert) — 68f5f7d
+- [x] 2.3 Staging only `src/components/Welcome.astro` runs the guard in lint-staged — 68f5f7d
+- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 68f5f7d
+- [x] 2.5 `/dev/landing-states` returns 404 in the production preview — 68f5f7d
 
 #### Manual
 
-- [x] 2.6 `/dev/landing-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason; Banner + landing render as the error view
-- [x] 2.7 Final `/` screenshot unchanged compared with phase 1
+- [x] 2.6 `/dev/landing-states` at desktop and 375 px: every cell of the matrix shown or marked N/A with a reason; Banner + landing render as the error view — 68f5f7d
+- [x] 2.7 Final `/` screenshot unchanged compared with phase 1 — 68f5f7d
