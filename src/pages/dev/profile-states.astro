@@ -1,0 +1,145 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ProfileForm, { SaveStatus } from "@/components/profile/ProfileForm";
+import ProfileLoadError from "@/components/profile/ProfileLoadError.astro";
+import { Spinner, inputClass, optionClass } from "@/components/collection/shared";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { AI_MODELS, DEFAULT_AI_MODEL_ID } from "@/lib/ai/models";
+import { cn } from "@/lib/utils";
+import { Save } from "lucide-react";
+import type { Profile } from "@/types";
+
+// Dev-only kitchen sink for the profile's state matrix (visual gate). Fixed props, no Supabase read.
+// Outside dev the page answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the
+// no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const sampleModel = AI_MODELS[0];
+const filled: Profile = { cefrLevel: "B1", aiModel: sampleModel.id };
+const empty: Profile = { cefrLevel: null, aiModel: null };
+
+// Static classes that reproduce what the components apply on :hover and :focus-visible, so both are visible
+// without a pointer or keyboard.
+const focusRing = "border-ring ring-ring/50 ring-3";
+const noop = () => undefined;
+
+const matrix = [
+  { state: "default", outcome: "pokazany — (a) formularz z ustawionym poziomem i modelem" },
+  { state: "empty", outcome: "pokazany — (b) formularz z polami „Nie ustawiono” / „Domyślny”" },
+  { state: "hover", outcome: "pokazany — (c) statyczna klasa odpowiadająca :hover na przycisku „Zapisz”" },
+  { state: "focus-visible", outcome: "pokazany — (c) statyczna klasa pierścienia (ring) na przycisku i liście" },
+  { state: "disabled", outcome: "pokazany — (d) wyłączony przycisk i lista, jak podczas zapisu" },
+  {
+    state: "loading",
+    outcome: "zapis pokazany — (d) Spinner w przycisku; wczytanie strony N/A, bo profil jest czytany w SSR",
+  },
+  {
+    state: "error",
+    outcome: "pokazany — (f) błąd zapisu z ponowieniem i bez; (g) błąd odczytu profilu bez formularza",
+  },
+  { state: "success", outcome: "pokazany — (e) komunikat „Zapisano”" },
+];
+---
+
+{enabled && (
+  <Layout title="Stany profilu — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany profilu</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana. Uwaga: „Zapisz” w formularzach (a) i (b)
+        wysyła prawdziwe żądanie do /api/profile — po zalogowaniu zmienia Twój profil.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section aria-label="Domyślny" class="bg-card text-card-foreground border-border rounded-2xl border p-4 sm:p-8">
+          <h2 class="text-muted-foreground mb-4 text-sm font-medium">(a) Domyślny — B1, {sampleModel.label}</h2>
+          <ProfileForm profile={filled} models={AI_MODELS} defaultModelId={DEFAULT_AI_MODEL_ID} client:load />
+        </section>
+
+        <section aria-label="Pusty" class="bg-card text-card-foreground border-border rounded-2xl border p-4 sm:p-8">
+          <h2 class="text-muted-foreground mb-4 text-sm font-medium">(b) Pusty — nic nie ustawiono</h2>
+          <ProfileForm profile={empty} models={AI_MODELS} defaultModelId={DEFAULT_AI_MODEL_ID} client:load />
+        </section>
+
+        <section
+          aria-label="Hover i focus-visible"
+          class="bg-card text-card-foreground border-border space-y-4 rounded-2xl border p-4 sm:p-8"
+        >
+          <h2 class="text-muted-foreground text-sm font-medium">(c) Hover i focus-visible</h2>
+          <div class="flex flex-wrap gap-4">
+            <Button className="bg-primary/90">
+              <Save className="size-4" />
+              Zapisz (hover)
+            </Button>
+            <Button className={focusRing}>
+              <Save className="size-4" />
+              Zapisz (focus)
+            </Button>
+          </div>
+          <select aria-label="Lista z pierścieniem fokusu" class:list={cn(inputClass, focusRing)}>
+            <option class:list={optionClass}>B1</option>
+          </select>
+        </section>
+
+        <section
+          aria-label="Wyłączony i zapis"
+          class="bg-card text-card-foreground border-border space-y-4 rounded-2xl border p-4 sm:p-8"
+        >
+          <h2 class="text-muted-foreground text-sm font-medium">(d) Wyłączony i zapis w toku</h2>
+          <Button disabled>
+            <Spinner />
+            Zapisz
+          </Button>
+          <select aria-label="Wyłączona lista" disabled class:list={inputClass}>
+            <option class:list={optionClass}>B1</option>
+          </select>
+        </section>
+
+        <section aria-label="Zapisano" class="bg-card text-card-foreground border-border rounded-2xl border p-4 sm:p-8">
+          <h2 class="text-muted-foreground mb-4 text-sm font-medium">(e) Zapisano</h2>
+          <SaveStatus status={{ name: "saved" }} />
+        </section>
+
+        <section
+          aria-label="Błąd zapisu"
+          class="bg-card text-card-foreground border-border space-y-4 rounded-2xl border p-4 sm:p-8"
+        >
+          <h2 class="text-muted-foreground text-sm font-medium">(f) Błąd zapisu — z ponowieniem i bez</h2>
+          <SaveStatus
+            status={{ name: "error", status: null, message: "Nie udało się połączyć z serwerem. Spróbuj ponownie." }}
+            onRetry={noop}
+          />
+          <SaveStatus status={{ name: "error", status: 400, message: "Nieprawidłowy poziom CEFR." }} onRetry={noop} />
+        </section>
+
+        <section
+          aria-label="Błąd odczytu"
+          class="bg-card text-card-foreground border-border rounded-2xl border p-4 sm:p-8"
+        >
+          <div class="mb-6 flex items-center justify-between gap-4">
+            <h2 class="text-foreground text-2xl font-bold">Profil</h2>
+            <a href="/dashboard" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
+              ← Dashboard
+            </a>
+          </div>
+          <p class="text-muted-foreground mb-4 text-sm">(g) Błąd odczytu profilu — bez formularza</p>
+          <ProfileLoadError />
+        </section>
+      </div>
+    </main>
+  </Layout>
+)}

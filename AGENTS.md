@@ -53,10 +53,10 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 - **Components** live in `src/components/ui`. Check there first; add missing ones with `npx shadcn@latest add <name>`. In `.astro` files style links and buttons with `buttonVariants`.
 - **Forbidden in views**: Tailwind palette classes (`text-blue-300`, `bg-white`), colour literals (hex, `rgb()`, `hsl()`, `oklch()`) and arbitrary px/rem values (`-[12px]`). Use role classes: `bg-card`, `text-muted-foreground`, `text-primary`, `text-success`, `text-destructive`.
 - **Fields**: `Input`/`Textarea` from `src/components/ui`; island helpers (`inputClass`, `optionClass`, `ErrorBox`, `Spinner`) in `src/components/collection/shared.tsx` are on tokens — import them instead of copying; `actionClass` is legacy for `/review` only.
-- **Kitchen sink**: `/dev/landing-states`, `/dev/dashboard-states`, `/dev/collection-states`, `/dev/add-states` and `/dev/generate-states` render every state of those views. `npm run check:ui-literals` enforces this contract on the landing, dashboard, collection, add and generate files.
+- **Kitchen sink**: `/dev/landing-states`, `/dev/dashboard-states`, `/dev/collection-states`, `/dev/add-states`, `/dev/generate-states` and `/dev/profile-states` render every state of those views. `npm run check:ui-literals` enforces this contract on the landing, dashboard, collection, add, generate and profile files.
 - **Decoration** (glows, backgrounds) uses role colours and scale utilities only (`bg-primary/20`, `size-72`, `blur-3xl`), never inline `style` or arbitrary values: the guard does not see inline styles.
 - **Tabs and sticky bars**: a tablist follows the WAI-ARIA keyboard model (one Tab stop, Left/Right/Home/End) via `nextTabIndex` (`src/lib/utils.ts`); a sticky bar uses `bg-background/80`, because `bg-card`/`bg-muted` are translucent under `.dark`.
-- **Shared card**: `ProposalReviewItem` is shared by `/add` and `/generate` and is under the contract. Island requests use `requestJson` from `shared.tsx`; a retry button is offered only when `canRetry(status)` (`src/lib/utils.ts`).
+- **Shared card**: `ProposalReviewItem` is shared by `/add` and `/generate` and is under the contract. Island requests use `requestJson` from `shared.tsx`; a retry button is offered only when `canRetry(status)` (`src/lib/utils.ts`). A required SSR read that fails renders an alert with a reload link, never an editable empty form (`/collection`, `/profile`).
 
 ### Environment
 

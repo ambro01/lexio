@@ -281,9 +281,9 @@ None. There is no data or schema change.
 
 #### Automated
 
-- [x] 1.1 The guard's regex finds 0 matches in `profile.astro`, `ProfileForm.tsx` and `ProfileLoadError.astro`
-- [x] 1.2 `ProfileForm.tsx` defines no `inputClass`, `optionClass`, `primaryClass` or `fetch(`
-- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 1.1 The guard's regex finds 0 matches in `profile.astro`, `ProfileForm.tsx` and `ProfileLoadError.astro` — 03787bb
+- [x] 1.2 `ProfileForm.tsx` defines no `inputClass`, `optionClass`, `primaryClass` or `fetch(` — 03787bb
+- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 03787bb
 
 #### Manual
 
@@ -296,13 +296,13 @@ None. There is no data or schema change.
 
 #### Automated
 
-- [ ] 2.1 `npm run check:ui-literals` passes and covers 27 files
-- [ ] 2.2 The guard fails on a temporary `text-green-300` in `ProfileForm.tsx` (check, then revert)
-- [ ] 2.3 Staging only `ProfileForm.tsx` runs the guard once in lint-staged
-- [ ] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [ ] 2.5 `/dev/profile-states` returns 404 in the production preview
+- [x] 2.1 `npm run check:ui-literals` passes and covers 27 files
+- [x] 2.2 The guard fails on a temporary `text-green-300` in `ProfileForm.tsx` (check, then revert)
+- [x] 2.3 Staging only `ProfileForm.tsx` runs the guard once in lint-staged
+- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 2.5 `/dev/profile-states` returns 404 in the production preview
 
 #### Manual
 
-- [ ] 2.6 `/dev/profile-states` at desktop and 375 px: every matrix cell shown or N/A with a reason, no duplicate ids
+- [x] 2.6 `/dev/profile-states` at desktop and 375 px: every matrix cell shown or N/A with a reason, no duplicate ids
 - [ ] 2.7 Final `/profile` screenshot unchanged compared with phase 1

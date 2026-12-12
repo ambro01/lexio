@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Check, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorBox, Spinner, inputClass, optionClass, requestJson } from "@/components/collection/shared";
@@ -12,18 +12,40 @@ interface Props {
   defaultModelId: AiModelId;
 }
 
-type Status =
+export type SaveState =
   { name: "idle" } | { name: "saving" } | { name: "saved" } | { name: "error"; status: number | null; message: string };
 
 function isProfile(body: unknown): body is Profile {
   return isRecord(body) && "cefrLevel" in body && "aiModel" in body;
 }
 
+/** The outcome of the last save: "Zapisano", an error box (retry only when `canRetry`), or nothing. */
+export function SaveStatus({ status, onRetry }: { status: SaveState; onRetry?: () => void }) {
+  if (status.name === "saved") {
+    return (
+      <span className="text-success flex items-center gap-2 text-sm" role="status">
+        <Check className="size-4" />
+        Zapisano
+      </span>
+    );
+  }
+  if (status.name === "error") {
+    return (
+      <div className="w-full">
+        <ErrorBox message={status.message} onRetry={canRetry(status.status) ? onRetry : undefined} />
+      </div>
+    );
+  }
+  return null;
+}
+
 export default function ProfileForm({ profile, models, defaultModelId }: Props) {
   const [cefrLevel, setCefrLevel] = useState<CefrLevel | null>(profile.cefrLevel);
   const [aiModel, setAiModel] = useState<AiModelId | null>(profile.aiModel);
-  const [status, setStatus] = useState<Status>({ name: "idle" });
+  const [status, setStatus] = useState<SaveState>({ name: "idle" });
 
+  const levelId = useId();
+  const modelId = useId();
   const saving = status.name === "saving";
   const defaultLabel = models.find((model) => model.id === defaultModelId)?.label ?? defaultModelId;
 
@@ -48,11 +70,11 @@ export default function ProfileForm({ profile, models, defaultModelId }: Props) 
       }}
     >
       <div className="space-y-2">
-        <label htmlFor="profile-level" className="text-muted-foreground block text-sm font-medium">
+        <label htmlFor={levelId} className="text-muted-foreground block text-sm font-medium">
           Twój poziom angielskiego
         </label>
         <select
-          id="profile-level"
+          id={levelId}
           value={cefrLevel ?? ""}
           disabled={saving}
           onChange={(e) => {
@@ -73,11 +95,11 @@ export default function ProfileForm({ profile, models, defaultModelId }: Props) 
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="profile-model" className="text-muted-foreground block text-sm font-medium">
+        <label htmlFor={modelId} className="text-muted-foreground block text-sm font-medium">
           Model AI
         </label>
         <select
-          id="profile-model"
+          id={modelId}
           value={aiModel ?? ""}
           disabled={saving}
           onChange={(e) => {
@@ -103,27 +125,13 @@ export default function ProfileForm({ profile, models, defaultModelId }: Props) 
           Zapisz
         </Button>
 
-        {status.name === "saved" && (
-          <span className="text-success flex items-center gap-2 text-sm" role="status">
-            <Check className="size-4" />
-            Zapisano
-          </span>
-        )}
-      </div>
-
-      {status.name === "error" && (
-        <ErrorBox
-          message={status.message}
-          onRetry={
-            canRetry(status.status)
-              ? () => {
-                  void save();
-                }
-              : undefined
-          }
-          retryDisabled={saving}
+        <SaveStatus
+          status={status}
+          onRetry={() => {
+            void save();
+          }}
         />
-      )}
+      </div>
     </form>
   );
 }
