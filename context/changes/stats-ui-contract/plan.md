@@ -247,13 +247,13 @@ None. There is no data or API change.
 
 #### Automated
 
-- [x] 2.1 `npm run check:ui-literals` passes and covers 33 files
-- [x] 2.2 The guard fails on a temporary `text-amber-300` in `StatsView.astro` (check, then revert)
-- [x] 2.3 Staging only `StatsView.astro` runs the guard once in lint-staged
-- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [x] 2.5 `/dev/stats-states` returns 404 in the production preview
+- [x] 2.1 `npm run check:ui-literals` passes and covers 33 files — 4a0d60a
+- [x] 2.2 The guard fails on a temporary `text-amber-300` in `StatsView.astro` (check, then revert) — 4a0d60a
+- [x] 2.3 Staging only `StatsView.astro` runs the guard once in lint-staged — 4a0d60a
+- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 4a0d60a
+- [x] 2.5 `/dev/stats-states` returns 404 in the production preview — 4a0d60a
 
 #### Manual
 
-- [x] 2.6 At desktop and 375 px, `/dev/stats-states` shows every matrix cell or N/A with a reason, and each labelled view looks as specified
-- [x] 2.7 Final `/stats` screenshot unchanged compared with phase 1
+- [x] 2.6 At desktop and 375 px, `/dev/stats-states` shows every matrix cell or N/A with a reason, and each labelled view looks as specified — 4a0d60a
+- [x] 2.7 Final `/stats` screenshot unchanged compared with phase 1 — 4a0d60a
