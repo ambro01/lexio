@@ -1,0 +1,15 @@
+---
+import { buttonVariants } from "@/components/ui/button";
+
+// Shown instead of the form when the profile cannot be read: no form means nothing can overwrite the real settings.
+---
+
+<div
+  class="border-destructive/50 bg-destructive/10 text-destructive space-y-2 rounded-lg border px-3 py-2 text-sm"
+  role="alert"
+>
+  <p>Nie udało się wczytać profilu.</p>
+  <a href="/profile" class:list={buttonVariants({ variant: "link", size: "sm" })}>
+    Odśwież stronę
+  </a>
+</div>
