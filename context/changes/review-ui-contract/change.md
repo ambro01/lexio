@@ -1,7 +1,7 @@
 ---
 change_id: review-ui-contract
 title: Review UI contract
-status: implementing
+status: implemented
 created: 2026-12-12
 updated: 2026-12-12
 archived_at: null

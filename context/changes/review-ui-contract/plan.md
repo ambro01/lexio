@@ -332,23 +332,23 @@ None. There is no data change. The `tags` prop type changes from `Tag[]` to `Tag
 
 #### Manual
 
-- [ ] 1.4 Screenshot of `/review` at desktop and 375 px matches `/profile` frame, selected mode solid primary, no horizontal scroll
-- [ ] 1.5 One full session reaches the summary with correct badges, surface and success colour
-- [ ] 1.6 Keyboard focus ring fully visible on back link, toggle, select, limit input and "Zacznij"
-- [ ] 1.7 Invalid limit shows destructive error, disabled "Zacznij", error announced as the input's description
-- [ ] 1.8 Forced `listTags` failure: general mode works, tag mode shows error with reload and disabled "Zacznij", one `review_page_failed` log line
+- [x] 1.4 Screenshot of `/review` at desktop and 375 px matches `/profile` frame, selected mode solid primary, no horizontal scroll — 133b992
+- [x] 1.5 One full session reaches the summary with correct badges, surface and success colour — 133b992
+- [x] 1.6 Keyboard focus ring fully visible on back link, toggle, select, limit input and "Zacznij" — 133b992
+- [x] 1.7 Invalid limit shows destructive error, disabled "Zacznij", error announced as the input's description — 133b992
+- [x] 1.8 Forced `listTags` failure: general mode works, tag mode shows error with reload and disabled "Zacznij", one `review_page_failed` log line — 133b992
 
 ### Phase 2: States, guard and rule
 
 #### Automated
 
-- [x] 2.1 `npm run check:ui-literals` passes and scans 30 files
-- [x] 2.2 `ReviewSession.tsx` contains no `id="review-` literal
-- [x] 2.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [x] 2.4 `/dev/review-states` is absent from the production build or answers 404
+- [x] 2.1 `npm run check:ui-literals` passes and scans 30 files — 17c5c48
+- [x] 2.2 `ReviewSession.tsx` contains no `id="review-` literal — 17c5c48
+- [x] 2.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 17c5c48
+- [x] 2.4 `/dev/review-states` is absent from the production build or answers 404 — 17c5c48
 
 #### Manual
 
-- [ ] 2.5 Screenshot of `/dev/review-states` at desktop and 375 px: every matrix cell present and labelled, no clipped focus ring
-- [ ] 2.6 `/review` behaves as at the end of Phase 1
-- [ ] 2.7 AGENTS.md reads correctly above the managed-block marker, no `actionClass` mention
+- [x] 2.5 Screenshot of `/dev/review-states` at desktop and 375 px: every matrix cell present and labelled, no clipped focus ring — 17c5c48
+- [x] 2.6 `/review` behaves as at the end of Phase 1 — 17c5c48
+- [x] 2.7 AGENTS.md reads correctly above the managed-block marker, no `actionClass` mention — 17c5c48
