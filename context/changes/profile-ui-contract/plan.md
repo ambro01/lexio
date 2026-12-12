@@ -287,22 +287,22 @@ None. There is no data or schema change.
 
 #### Manual
 
-- [ ] 1.4 Screenshot of `/profile` at desktop and 375 px matches the sibling frame, no horizontal scroll
-- [ ] 1.5 Keyboard Tab through back link, both selects and Save: focus ring fully visible
-- [ ] 1.6 Save persists after reload and "Zapisano" shows in the success colour
-- [ ] 1.7 Forced read failure shows the alert with reload link, no form, one `profile_page_failed` log line
+- [x] 1.4 Screenshot of `/profile` at desktop and 375 px matches the sibling frame, no horizontal scroll — 03787bb
+- [x] 1.5 Keyboard Tab through back link, both selects and Save: focus ring fully visible — 03787bb
+- [x] 1.6 Save persists after reload and "Zapisano" shows in the success colour — 03787bb
+- [x] 1.7 Forced read failure shows the alert with reload link, no form, one `profile_page_failed` log line — 03787bb
 
 ### Phase 2: States, guard and rule
 
 #### Automated
 
-- [x] 2.1 `npm run check:ui-literals` passes and covers 27 files
-- [x] 2.2 The guard fails on a temporary `text-green-300` in `ProfileForm.tsx` (check, then revert)
-- [x] 2.3 Staging only `ProfileForm.tsx` runs the guard once in lint-staged
-- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [x] 2.5 `/dev/profile-states` returns 404 in the production preview
+- [x] 2.1 `npm run check:ui-literals` passes and covers 27 files — 006bdd6
+- [x] 2.2 The guard fails on a temporary `text-green-300` in `ProfileForm.tsx` (check, then revert) — 006bdd6
+- [x] 2.3 Staging only `ProfileForm.tsx` runs the guard once in lint-staged — 006bdd6
+- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 006bdd6
+- [x] 2.5 `/dev/profile-states` returns 404 in the production preview — 006bdd6
 
 #### Manual
 
-- [x] 2.6 `/dev/profile-states` at desktop and 375 px: every matrix cell shown or N/A with a reason, no duplicate ids
-- [ ] 2.7 Final `/profile` screenshot unchanged compared with phase 1
+- [x] 2.6 `/dev/profile-states` at desktop and 375 px: every matrix cell shown or N/A with a reason, no duplicate ids — 006bdd6
+- [x] 2.7 Final `/profile` screenshot unchanged compared with phase 1 — 006bdd6
