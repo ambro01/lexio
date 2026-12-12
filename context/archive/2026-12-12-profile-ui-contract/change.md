@@ -1,10 +1,10 @@
 ---
 change_id: profile-ui-contract
 title: Profile UI contract
-status: impl_reviewed
+status: archived
 created: 2026-12-12
 updated: 2026-12-12
-archived_at: null
+archived_at: 2026-12-12T20:30:58Z
 ---
 
 ## Notes
