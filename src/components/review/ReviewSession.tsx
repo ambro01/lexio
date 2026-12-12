@@ -407,8 +407,8 @@ export function EmptyQueue({ mode, onRestart }: { mode: ReviewMode; onRestart: (
 
 function Notice({ text }: { text: string }) {
   return (
-    <p className="text-muted-foreground flex items-center gap-2 text-sm">
-      <Info className="text-primary size-4 shrink-0" />
+    <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
+      <Info className="text-primary size-4 shrink-0" aria-hidden="true" />
       {text}
     </p>
   );

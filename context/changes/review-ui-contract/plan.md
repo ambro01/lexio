@@ -318,6 +318,11 @@ None. There is no data change. The `tags` prop type changes from `Tag[]` to `Tag
 - Badge precedent: `src/components/collection/CollectionCard.tsx:146`, `src/components/lesson/ProposalReviewItem.tsx:95-96`
 - Retry rule: `src/lib/utils.ts:14-16`, `AGENTS.md:59`
 
+## Addendum (impl-review 2026-12-12)
+
+- **Sink is SSR-only.** `/dev/review-states` renders every cell without `client:load`: the screens are presentational, the `noop` handlers never reach the browser, and static output is enough for the visual gate (see the comment at `review-states.astro:10-11`). This replaces "`client:load` where interactive" in Phase 2 item 2.
+- **"Pokaż" layout.** It uses `min-h-11 w-full` rather than `min-h-11 sm:w-full`; both render full width at every size.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
