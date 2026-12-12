@@ -1,7 +1,7 @@
 ---
 change_id: stats-ui-contract
 title: Stats UI contract
-status: implemented
+status: impl_reviewed
 created: 2026-12-12
 updated: 2026-12-12
 archived_at: null
