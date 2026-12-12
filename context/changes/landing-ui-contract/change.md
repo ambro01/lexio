@@ -1,9 +1,9 @@
 ---
 change_id: landing-ui-contract
 title: Landing UI contract
-status: implemented
+status: impl_reviewed
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-12
 archived_at: null
 ---
 
