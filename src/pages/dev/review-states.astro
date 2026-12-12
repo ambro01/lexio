@@ -1,0 +1,238 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { EmptyQueue, SessionCard, SessionSummary, StartForm } from "@/components/review/ReviewSession";
+import { inputClass } from "@/components/collection/shared";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Play, RotateCcw } from "lucide-react";
+import type { ReviewCard, Tag } from "@/types";
+
+// Dev-only kitchen sink for the review's state matrix (visual gate). Fixed props, no Supabase read and no requests:
+// the screens are server-rendered without a client directive, so the `noop` handlers never reach the browser.
+// Outside dev the page answers 404 with an empty body. A frontmatter `return` is avoided: it crashes the
+// no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const tags: Tag[] = [
+  { id: "t1", name: "podróże" },
+  { id: "t2", name: "praca" },
+];
+const newCard: ReviewCard = {
+  id: "c1",
+  word: "journey",
+  translation: "podróż",
+  additionalMeanings: ["wyprawa", "przejazd"],
+  exampleSentence: "The journey took three days.",
+  cefr: "B1",
+  isNew: true,
+  mastered: false,
+  due: null,
+};
+const masteredCard: ReviewCard = {
+  ...newCard,
+  id: "c2",
+  word: "luggage",
+  translation: "bagaż",
+  isNew: false,
+  mastered: true,
+  cefr: "A2",
+  additionalMeanings: [],
+  exampleSentence: "",
+};
+const result = { reviewed: 12, again: 3, hard: 4, good: 5, mastered: 2 };
+const skipNotice = "Ta karta została już oceniona — pomijam ją.";
+
+// Static classes that reproduce what the components apply on :hover and :focus-visible, so both are visible
+// without a pointer or keyboard.
+const focusRing = "border-ring ring-ring/50 ring-3";
+const noop = () => undefined;
+const start = {
+  tags,
+  mode: "general" as const,
+  tagId: "t1",
+  limitValue: "20",
+  limitValid: true,
+  starting: false,
+  startError: null,
+  onModeChange: noop,
+  onTagChange: noop,
+  onLimitChange: noop,
+  onSubmit: noop,
+};
+const card = {
+  card: newCard,
+  current: 3,
+  total: 12,
+  revealed: false,
+  busy: null,
+  notice: null,
+  failed: null,
+  onReveal: noop,
+  onRate: noop,
+  onMastered: noop,
+};
+const cellClass = "bg-card text-card-foreground border-border space-y-4 rounded-2xl border p-4 sm:p-8";
+const captionClass = "text-muted-foreground text-sm font-medium";
+
+const matrix = [
+  { state: "default", outcome: "pokazany — (a) start ogólny, (b) start według tagu, (i) karta przed „Pokaż”, (j) po" },
+  { state: "empty", outcome: "pokazany — (c) brak tagów, (h) pusta kolejka (ogólna i według tagu)" },
+  { state: "hover", outcome: "pokazany — (o) statyczna klasa odpowiadająca :hover na przyciskach" },
+  { state: "focus-visible", outcome: "pokazany — (o) statyczna klasa pierścienia (ring) na przyciskach i polu limitu" },
+  { state: "disabled", outcome: "pokazany — (e) „Zacznij” wyłączony przy złym limicie, (f) i (k) w toku" },
+  {
+    state: "loading",
+    outcome:
+      "pokazany — (f) Spinner w „Zacznij”, (k) „Zapisuję ocenę…”; wczytanie strony N/A, bo tagi są czytane w SSR",
+  },
+  {
+    state: "error",
+    outcome: "pokazany — (d) błąd odczytu tagów, (e) zły limit, (g) błąd startu, (m) błąd zapisu z ponowieniem i bez",
+  },
+  { state: "success", outcome: "pokazany — (l) etykieta „Opanowana”, (n) podsumowanie „Koniec powtórki”" },
+];
+---
+
+{enabled && (
+  <Layout title="Stany powtórki — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany powtórki</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana i renderowana statycznie ze stałych danych:
+        przyciski niczego nie wysyłają.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section aria-label="Start ogólny" class:list={cellClass}>
+          <h2 class:list={captionClass}>(a) Start — powtórka ogólna</h2>
+          <StartForm {...start} />
+        </section>
+
+        <section aria-label="Start według tagu" class:list={cellClass}>
+          <h2 class:list={captionClass}>(b) Start — według tagu, są tagi</h2>
+          <StartForm {...start} mode="tag" />
+        </section>
+
+        <section aria-label="Brak tagów" class:list={cellClass}>
+          <h2 class:list={captionClass}>(c) Start — według tagu, brak tagów</h2>
+          <StartForm {...start} mode="tag" tags={[]} tagId="" />
+        </section>
+
+        <section aria-label="Błąd odczytu tagów" class:list={cellClass}>
+          <h2 class:list={captionClass}>(d) Start — według tagu, odczyt tagów nie powiódł się</h2>
+          <StartForm {...start} mode="tag" tags={null} tagId="" />
+        </section>
+
+        <section aria-label="Zły limit" class:list={cellClass}>
+          <h2 class:list={captionClass}>(e) Start — nieprawidłowy limit</h2>
+          <StartForm {...start} limitValue="0" limitValid={false} />
+        </section>
+
+        <section aria-label="Start w toku" class:list={cellClass}>
+          <h2 class:list={captionClass}>(f) Start w toku — wyłączone pola, Spinner w „Zacznij”</h2>
+          <StartForm {...start} starting={true} />
+        </section>
+
+        <section aria-label="Błąd startu" class:list={cellClass}>
+          <h2 class:list={captionClass}>(g) Błąd startu</h2>
+          <StartForm {...start} startError="Nie udało się połączyć z serwerem. Spróbuj ponownie." />
+        </section>
+
+        <section aria-label="Pusta kolejka" class:list={cellClass}>
+          <h2 class:list={captionClass}>(h) Pusta kolejka — ogólna i według tagu</h2>
+          <EmptyQueue mode="general" onRestart={noop} />
+          <EmptyQueue mode="tag" onRestart={noop} />
+        </section>
+
+        <section aria-label="Karta przed odsłonięciem" class:list={cellClass}>
+          <h2 class:list={captionClass}>(i) Karta przed „Pokaż” — odznaki CEFR i „nowa”</h2>
+          <SessionCard {...card} />
+        </section>
+
+        <section aria-label="Karta po odsłonięciu" class:list={cellClass}>
+          <h2 class:list={captionClass}>(j) Po „Pokaż” — znaczenia i przykład</h2>
+          <SessionCard {...card} revealed={true} />
+        </section>
+
+        <section aria-label="Zapis oceny w toku" class:list={cellClass}>
+          <h2 class:list={captionClass}>(k) Zapis oceny w toku</h2>
+          <SessionCard {...card} revealed={true} busy="rate" />
+        </section>
+
+        <section aria-label="Karta opanowana" class:list={cellClass}>
+          <h2 class:list={captionClass}>(l) Karta opanowana i komunikat o pominięciu</h2>
+          <SessionCard {...card} card={masteredCard} notice={skipNotice} />
+        </section>
+
+        <section aria-label="Błąd zapisu" class:list={cellClass}>
+          <h2 class:list={captionClass}>(m) Błąd zapisu — z ponowieniem (status null) i bez (400)</h2>
+          <SessionCard
+            {...card}
+            revealed={true}
+            failed={{ message: "Nie udało się połączyć z serwerem. Spróbuj ponownie.", status: null }}
+            onRetry={noop}
+          />
+          <SessionCard
+            {...card}
+            revealed={true}
+            failed={{ message: "Nieprawidłowa ocena.", status: 400 }}
+            onRetry={noop}
+          />
+        </section>
+
+        <section aria-label="Podsumowanie" class:list={cellClass}>
+          <h2 class:list={captionClass}>(n) Podsumowanie z komunikatem</h2>
+          <SessionSummary result={result} notice={skipNotice} onRestart={noop} />
+        </section>
+
+        <section aria-label="Hover i focus-visible" class:list={cellClass}>
+          <h2 class:list={captionClass}>(o) Hover i focus-visible</h2>
+          <div class="flex flex-wrap gap-4">
+            <Button className="bg-primary/90">
+              <Play className="size-4" />
+              Zacznij (hover)
+            </Button>
+            <Button className={focusRing}>
+              <Play className="size-4" />
+              Zacznij (focus)
+            </Button>
+            <Button variant="outline" className={focusRing}>
+              <RotateCcw className="size-4" />
+              Zacznij od nowa (focus)
+            </Button>
+          </div>
+          <input
+            type="number"
+            aria-label="Pole limitu z pierścieniem fokusu"
+            value="20"
+            class:list={cn(inputClass, focusRing, "sm:w-32")}
+          />
+        </section>
+
+        <section aria-label="Ramka strony" class:list={cellClass}>
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-foreground text-2xl font-bold">Powtórka</h2>
+            <a href="/dashboard" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
+              ← Dashboard
+            </a>
+          </div>
+          <p class:list={captionClass}>(p) Ramka strony — nagłówek i link powrotu</p>
+        </section>
+      </div>
+    </main>
+  </Layout>
+)}

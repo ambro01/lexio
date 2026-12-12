@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Eye, Info, Play, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,9 +22,10 @@ import {
   summary,
   type SessionRating,
   type SessionState,
+  type SessionSummary as SessionSummaryData,
 } from "@/lib/review/session";
 import { canRetry, cn } from "@/lib/utils";
-import type { Tag } from "@/types";
+import type { ReviewCard, Tag } from "@/types";
 
 // The "Powtórka" island (S-06): the start screen, the session and the summary. The queue logic lives in
 // session.ts; every rating is saved by the API right away, which does all FSRS work (ts-fsrs stays on the server).
@@ -34,11 +35,13 @@ interface Props {
   tags: Tag[] | null;
 }
 
-type Mode = "general" | "tag";
+export type ReviewMode = "general" | "tag";
 
-type Screen = { kind: "start" } | { kind: "empty"; mode: Mode } | { kind: "session"; session: SessionState };
+type Screen = { kind: "start" } | { kind: "empty"; mode: ReviewMode } | { kind: "session"; session: SessionState };
 
 type Action = { kind: "rate"; rating: SessionRating } | { kind: "mastered" };
+
+export type ReviewBusy = Action["kind"];
 
 const RATINGS: { rating: SessionRating; label: string; hint?: string }[] = [
   { rating: "again", label: "Nie pamiętam" },
@@ -67,7 +70,7 @@ function storeLimit(limit: number): void {
 
 export default function ReviewSession({ tags }: Props) {
   const storedLimit = useSyncExternalStore(subscribeNever, readStoredLimit, () => storedLimitOrDefault(null));
-  const [mode, setMode] = useState<Mode>("general");
+  const [mode, setMode] = useState<ReviewMode>("general");
   const [tagId, setTagId] = useState(tags?.[0]?.id ?? "");
   const [limitInput, setLimitInput] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "start" });
@@ -90,7 +93,6 @@ export default function ReviewSession({ tags }: Props) {
   const limitValue = limitInput ?? String(storedLimit);
   const limit = parseLimit(limitValue);
   const tagMode = mode === "tag";
-  const canStart = limit !== null && (!tagMode || tagId !== "") && !starting;
 
   function backToStart() {
     setScreen({ kind: "start" });
@@ -166,181 +168,32 @@ export default function ReviewSession({ tags }: Props) {
 
   if (screen.kind === "start") {
     return (
-      <form
-        className="space-y-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (canStart) {
-            void start();
-          }
+      <StartForm
+        tags={tags}
+        mode={mode}
+        tagId={tagId}
+        limitValue={limitValue}
+        limitValid={limit !== null}
+        starting={starting}
+        startError={startError}
+        onModeChange={setMode}
+        onTagChange={setTagId}
+        onLimitChange={setLimitInput}
+        onSubmit={() => {
+          void start();
         }}
-      >
-        <fieldset className="space-y-2">
-          <legend className="text-muted-foreground mb-2 block text-sm font-medium">Rodzaj powtórki</legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {(
-              [
-                ["general", "Ogólna"],
-                ["tag", "Według tagu"],
-              ] as const
-            ).map(([value, label]) => (
-              <Button
-                key={value}
-                type="button"
-                variant={mode === value ? "default" : "outline"}
-                aria-pressed={mode === value}
-                disabled={starting}
-                onClick={() => {
-                  setMode(value);
-                }}
-                className="w-full"
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          <p className="text-muted-foreground text-xs">
-            {tagMode
-              ? "Wszystkie karty wybranego tagu, także opanowane."
-              : "Karty do powtórki i nowe karty z całej kolekcji, bez opanowanych."}
-          </p>
-        </fieldset>
-
-        {tagMode &&
-          (tags === null ? (
-            <ErrorBox
-              message="Nie udało się wczytać tagów."
-              onRetry={() => {
-                window.location.reload();
-              }}
-            />
-          ) : (
-            <div className="space-y-2">
-              <label htmlFor="review-tag" className="text-muted-foreground block text-sm font-medium">
-                Tag
-              </label>
-              <select
-                id="review-tag"
-                value={tagId}
-                disabled={tags.length === 0 || starting}
-                onChange={(e) => {
-                  setTagId(e.target.value);
-                }}
-                className={inputClass}
-              >
-                {tags.length === 0 && (
-                  <option value="" className={optionClass}>
-                    brak tagów
-                  </option>
-                )}
-                {tags.map((tag) => (
-                  <option key={tag.id} value={tag.id} className={optionClass}>
-                    {tag.name}
-                  </option>
-                ))}
-              </select>
-              {tags.length === 0 && (
-                <p className="text-muted-foreground text-xs">Nie masz jeszcze tagów. Dodaj je w Kolekcji.</p>
-              )}
-            </div>
-          ))}
-
-        <div className="space-y-2">
-          <label htmlFor="review-limit" className="text-muted-foreground block text-sm font-medium">
-            Liczba kart (1–{REVIEW_LIMIT_MAX})
-          </label>
-          <input
-            id="review-limit"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={REVIEW_LIMIT_MAX}
-            step={1}
-            value={limitValue}
-            disabled={starting}
-            onChange={(e) => {
-              setLimitInput(e.target.value);
-            }}
-            aria-invalid={limit === null}
-            aria-describedby={limit === null ? "review-limit-error" : undefined}
-            className={cn(inputClass, "sm:w-32")}
-          />
-          {limit === null && (
-            <p id="review-limit-error" className="text-destructive text-xs">
-              Podaj liczbę całkowitą od 1 do {REVIEW_LIMIT_MAX}.
-            </p>
-          )}
-        </div>
-
-        <Button type="submit" disabled={!canStart} className="w-full sm:w-auto">
-          {starting ? <Spinner /> : <Play className="size-4" />}
-          Zacznij
-        </Button>
-
-        {startError && <ErrorBox message={startError} />}
-      </form>
+      />
     );
   }
 
   if (screen.kind === "empty") {
-    return (
-      <div className="space-y-4" role="status">
-        <p className="text-foreground flex items-center gap-2 text-lg font-semibold">
-          <Info className="text-primary size-5 shrink-0" />
-          Brak kart do powtórki
-        </p>
-        <p className="text-muted-foreground text-sm">
-          {screen.mode === "tag"
-            ? "Ten tag nie ma jeszcze żadnych kart."
-            : "Teraz nie ma kart do powtórki ani nowych kart. Wróć później albo dodaj nowe słowa."}
-        </p>
-        <Button type="button" variant="outline" onClick={backToStart} className="w-full sm:w-auto">
-          <RotateCcw className="size-4" />
-          Zacznij od nowa
-        </Button>
-      </div>
-    );
+    return <EmptyQueue mode={screen.mode} onRestart={backToStart} />;
   }
 
   const { session } = screen;
 
   if (isFinished(session)) {
-    const result = summary(session);
-    return (
-      <div className="space-y-4">
-        <p className="text-foreground flex items-center gap-2 text-lg font-semibold" role="status">
-          <Check className="text-success size-5" />
-          Koniec powtórki
-        </p>
-        {notice && (
-          <p className="text-muted-foreground flex items-center gap-2 text-sm">
-            <Info className="text-primary size-4 shrink-0" />
-            {notice}
-          </p>
-        )}
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:max-w-xs">
-          <dt className="text-muted-foreground">Powtórzone karty</dt>
-          <dd className="text-foreground text-right font-semibold">{result.reviewed}</dd>
-          <dt className="text-muted-foreground">Nie pamiętam</dt>
-          <dd className="text-foreground text-right">{result.again}</dd>
-          <dt className="text-muted-foreground">Trudne</dt>
-          <dd className="text-foreground text-right">{result.hard}</dd>
-          <dt className="text-muted-foreground">Łatwe</dt>
-          <dd className="text-foreground text-right">{result.good}</dd>
-          <dt className="text-muted-foreground">Opanowane</dt>
-          <dd className="text-foreground text-right">{result.mastered}</dd>
-        </dl>
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <Button type="button" onClick={backToStart} className="w-full sm:w-auto">
-            <RotateCcw className="size-4" />
-            Zacznij od nowa
-          </Button>
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <a href="/dashboard">Dashboard</a>
-          </Button>
-        </div>
-      </div>
-    );
+    return <SessionSummary result={summary(session)} notice={notice} onRestart={backToStart} />;
   }
 
   const card = currentCard(session);
@@ -348,6 +201,290 @@ export default function ReviewSession({ tags }: Props) {
     return null;
   }
   const { current, total } = progress(session);
+
+  return (
+    <SessionCard
+      card={card}
+      current={current}
+      total={total}
+      revealed={session.revealed}
+      busy={busy}
+      notice={notice}
+      failed={failed && { message: failed.message, status: failed.status }}
+      onReveal={() => {
+        setScreen({ kind: "session", session: reveal(session) });
+      }}
+      onRate={(rating) => {
+        void run(session, { kind: "rate", rating });
+      }}
+      onMastered={() => {
+        void run(session, { kind: "mastered" });
+      }}
+      onRetry={() => {
+        if (failed) {
+          void run(session, failed.action);
+        }
+      }}
+    />
+  );
+}
+
+// The screens below only draw: no state beyond `useId`, no requests. ReviewSession routes between them, and
+// /dev/review-states renders each one from fixed props.
+
+interface StartFormProps {
+  tags: Tag[] | null;
+  mode: ReviewMode;
+  tagId: string;
+  limitValue: string;
+  limitValid: boolean;
+  starting: boolean;
+  startError: string | null;
+  onModeChange: (mode: ReviewMode) => void;
+  onTagChange: (tagId: string) => void;
+  onLimitChange: (value: string) => void;
+  onSubmit: () => void;
+}
+
+/** The start screen: mode toggle, tag select (or its error / no-tags hint), session limit and "Zacznij". */
+export function StartForm({
+  tags,
+  mode,
+  tagId,
+  limitValue,
+  limitValid,
+  starting,
+  startError,
+  onModeChange,
+  onTagChange,
+  onLimitChange,
+  onSubmit,
+}: StartFormProps) {
+  const id = useId();
+  const tagSelectId = `${id}-tag`;
+  const limitId = `${id}-limit`;
+  const limitErrorId = `${id}-limit-error`;
+  const tagMode = mode === "tag";
+  const canStart = limitValid && (!tagMode || tagId !== "") && !starting;
+
+  return (
+    <form
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (canStart) {
+          onSubmit();
+        }
+      }}
+    >
+      <fieldset className="space-y-2">
+        <legend className="text-muted-foreground mb-2 block text-sm font-medium">Rodzaj powtórki</legend>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {(
+            [
+              ["general", "Ogólna"],
+              ["tag", "Według tagu"],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={value}
+              type="button"
+              variant={mode === value ? "default" : "outline"}
+              aria-pressed={mode === value}
+              disabled={starting}
+              onClick={() => {
+                onModeChange(value);
+              }}
+              className="w-full"
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+        <p className="text-muted-foreground text-xs">
+          {tagMode
+            ? "Wszystkie karty wybranego tagu, także opanowane."
+            : "Karty do powtórki i nowe karty z całej kolekcji, bez opanowanych."}
+        </p>
+      </fieldset>
+
+      {tagMode &&
+        (tags === null ? (
+          <ErrorBox
+            message="Nie udało się wczytać tagów."
+            onRetry={() => {
+              window.location.reload();
+            }}
+          />
+        ) : (
+          <div className="space-y-2">
+            <label htmlFor={tagSelectId} className="text-muted-foreground block text-sm font-medium">
+              Tag
+            </label>
+            <select
+              id={tagSelectId}
+              value={tagId}
+              disabled={tags.length === 0 || starting}
+              onChange={(e) => {
+                onTagChange(e.target.value);
+              }}
+              className={inputClass}
+            >
+              {tags.length === 0 && (
+                <option value="" className={optionClass}>
+                  brak tagów
+                </option>
+              )}
+              {tags.map((tag) => (
+                <option key={tag.id} value={tag.id} className={optionClass}>
+                  {tag.name}
+                </option>
+              ))}
+            </select>
+            {tags.length === 0 && (
+              <p className="text-muted-foreground text-xs">Nie masz jeszcze tagów. Dodaj je w Kolekcji.</p>
+            )}
+          </div>
+        ))}
+
+      <div className="space-y-2">
+        <label htmlFor={limitId} className="text-muted-foreground block text-sm font-medium">
+          Liczba kart (1–{REVIEW_LIMIT_MAX})
+        </label>
+        <input
+          id={limitId}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={REVIEW_LIMIT_MAX}
+          step={1}
+          value={limitValue}
+          disabled={starting}
+          onChange={(e) => {
+            onLimitChange(e.target.value);
+          }}
+          aria-invalid={!limitValid}
+          aria-describedby={limitValid ? undefined : limitErrorId}
+          className={cn(inputClass, "sm:w-32")}
+        />
+        {!limitValid && (
+          <p id={limitErrorId} className="text-destructive text-xs">
+            Podaj liczbę całkowitą od 1 do {REVIEW_LIMIT_MAX}.
+          </p>
+        )}
+      </div>
+
+      <Button type="submit" disabled={!canStart} className="w-full sm:w-auto">
+        {starting ? <Spinner /> : <Play className="size-4" />}
+        Zacznij
+      </Button>
+
+      {startError && <ErrorBox message={startError} />}
+    </form>
+  );
+}
+
+/** No card to review: the copy depends on the mode the session was started in. */
+export function EmptyQueue({ mode, onRestart }: { mode: ReviewMode; onRestart: () => void }) {
+  return (
+    <div className="space-y-4" role="status">
+      <p className="text-foreground flex items-center gap-2 text-lg font-semibold">
+        <Info className="text-primary size-5 shrink-0" />
+        Brak kart do powtórki
+      </p>
+      <p className="text-muted-foreground text-sm">
+        {mode === "tag"
+          ? "Ten tag nie ma jeszcze żadnych kart."
+          : "Teraz nie ma kart do powtórki ani nowych kart. Wróć później albo dodaj nowe słowa."}
+      </p>
+      <Button type="button" variant="outline" onClick={onRestart} className="w-full sm:w-auto">
+        <RotateCcw className="size-4" />
+        Zacznij od nowa
+      </Button>
+    </div>
+  );
+}
+
+function Notice({ text }: { text: string }) {
+  return (
+    <p className="text-muted-foreground flex items-center gap-2 text-sm">
+      <Info className="text-primary size-4 shrink-0" />
+      {text}
+    </p>
+  );
+}
+
+/** The end of a session: counts, an optional skip notice, restart and a link back to the dashboard. */
+export function SessionSummary({
+  result,
+  notice,
+  onRestart,
+}: {
+  result: SessionSummaryData;
+  notice: string | null;
+  onRestart: () => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <p className="text-foreground flex items-center gap-2 text-lg font-semibold" role="status">
+        <Check className="text-success size-5" />
+        Koniec powtórki
+      </p>
+      {notice && <Notice text={notice} />}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:max-w-xs">
+        <dt className="text-muted-foreground">Powtórzone karty</dt>
+        <dd className="text-foreground text-right font-semibold">{result.reviewed}</dd>
+        <dt className="text-muted-foreground">Nie pamiętam</dt>
+        <dd className="text-foreground text-right">{result.again}</dd>
+        <dt className="text-muted-foreground">Trudne</dt>
+        <dd className="text-foreground text-right">{result.hard}</dd>
+        <dt className="text-muted-foreground">Łatwe</dt>
+        <dd className="text-foreground text-right">{result.good}</dd>
+        <dt className="text-muted-foreground">Opanowane</dt>
+        <dd className="text-foreground text-right">{result.mastered}</dd>
+      </dl>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <Button type="button" onClick={onRestart} className="w-full sm:w-auto">
+          <RotateCcw className="size-4" />
+          Zacznij od nowa
+        </Button>
+        <Button asChild variant="outline" className="w-full sm:w-auto">
+          <a href="/dashboard">Dashboard</a>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+interface SessionCardProps {
+  card: ReviewCard;
+  current: number;
+  total: number;
+  revealed: boolean;
+  busy: ReviewBusy | null;
+  notice: string | null;
+  failed: { message: string; status: number | null } | null;
+  onReveal: () => void;
+  onRate: (rating: SessionRating) => void;
+  onMastered: () => void;
+  /** Shown only when the failure can succeed when repeated (`canRetry`). */
+  onRetry?: () => void;
+}
+
+/** One flashcard of the session: word, answer after "Pokaż", ratings, "Opanowane" and a failed save. */
+export function SessionCard({
+  card,
+  current,
+  total,
+  revealed,
+  busy,
+  notice,
+  failed,
+  onReveal,
+  onRate,
+  onMastered,
+  onRetry,
+}: SessionCardProps) {
   const meanings = card.additionalMeanings.filter((meaning) => meaning.trim() !== "");
   const locked = busy !== null;
 
@@ -357,12 +494,7 @@ export default function ReviewSession({ tags }: Props) {
         Karta {current} / {total}
       </p>
 
-      {notice && (
-        <p className="text-muted-foreground flex items-center gap-2 text-sm">
-          <Info className="text-primary size-4 shrink-0" />
-          {notice}
-        </p>
-      )}
+      {notice && <Notice text={notice} />}
 
       <div className="border-border bg-muted space-y-3 rounded-xl border p-5 text-center">
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -371,7 +503,7 @@ export default function ReviewSession({ tags }: Props) {
           {card.isNew && <Badge variant="outline">nowa</Badge>}
         </div>
 
-        {session.revealed && (
+        {revealed && (
           <div className="space-y-1 text-sm">
             <p className="text-foreground text-lg">{card.translation}</p>
             {meanings.length > 0 && <p className="text-muted-foreground">Inne znaczenia: {meanings.join(", ")}</p>}
@@ -382,7 +514,7 @@ export default function ReviewSession({ tags }: Props) {
         )}
       </div>
 
-      {session.revealed ? (
+      {revealed ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {RATINGS.map(({ rating, label, hint }) => (
             <Button
@@ -391,7 +523,7 @@ export default function ReviewSession({ tags }: Props) {
               variant="outline"
               disabled={locked}
               onClick={() => {
-                void run(session, { kind: "rate", rating });
+                onRate(rating);
               }}
               className="h-auto min-h-11 w-full flex-col gap-0 py-2"
             >
@@ -401,14 +533,7 @@ export default function ReviewSession({ tags }: Props) {
           ))}
         </div>
       ) : (
-        <Button
-          type="button"
-          disabled={locked}
-          onClick={() => {
-            setScreen({ kind: "session", session: reveal(session) });
-          }}
-          className="min-h-11 w-full"
-        >
+        <Button type="button" disabled={locked} onClick={onReveal} className="min-h-11 w-full">
           <Eye className="size-4" />
           Pokaż
         </Button>
@@ -422,15 +547,7 @@ export default function ReviewSession({ tags }: Props) {
             Opanowana
           </span>
         ) : (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={locked}
-            onClick={() => {
-              void run(session, { kind: "mastered" });
-            }}
-            className="w-full sm:w-auto"
-          >
+          <Button type="button" variant="outline" disabled={locked} onClick={onMastered} className="w-full sm:w-auto">
             {busy === "mastered" ? <Spinner /> : <Check className="size-4" />}
             Opanowane
           </Button>
@@ -446,14 +563,8 @@ export default function ReviewSession({ tags }: Props) {
       {failed && (
         <ErrorBox
           message={failed.message}
-          retryDisabled={busy !== null}
-          onRetry={
-            canRetry(failed.status)
-              ? () => {
-                  void run(session, failed.action);
-                }
-              : undefined
-          }
+          retryDisabled={locked}
+          onRetry={onRetry && canRetry(failed.status) ? onRetry : undefined}
         />
       )}
     </div>

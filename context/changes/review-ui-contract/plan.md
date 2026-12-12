@@ -326,9 +326,9 @@ None. There is no data change. The `tags` prop type changes from `Tag[]` to `Tag
 
 #### Automated
 
-- [x] 1.1 The guard's regex finds 0 matches in `src/pages/review.astro` and `src/components/review/ReviewSession.tsx`
-- [x] 1.2 `grep -rn "actionClass\|primaryClass" src` returns nothing
-- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 1.1 The guard's regex finds 0 matches in `src/pages/review.astro` and `src/components/review/ReviewSession.tsx` — 133b992
+- [x] 1.2 `grep -rn "actionClass\|primaryClass" src` returns nothing — 133b992
+- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — 133b992
 
 #### Manual
 
@@ -342,10 +342,10 @@ None. There is no data change. The `tags` prop type changes from `Tag[]` to `Tag
 
 #### Automated
 
-- [ ] 2.1 `npm run check:ui-literals` passes and scans 30 files
-- [ ] 2.2 `ReviewSession.tsx` contains no `id="review-` literal
-- [ ] 2.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [ ] 2.4 `/dev/review-states` is absent from the production build or answers 404
+- [x] 2.1 `npm run check:ui-literals` passes and scans 30 files
+- [x] 2.2 `ReviewSession.tsx` contains no `id="review-` literal
+- [x] 2.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 2.4 `/dev/review-states` is absent from the production build or answers 404
 
 #### Manual
 
