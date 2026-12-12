@@ -3,8 +3,9 @@ import Layout from "@/layouts/Layout.astro";
 import CollectionBrowser from "@/components/collection/CollectionBrowser";
 import { ErrorBox, Spinner } from "@/components/collection/shared";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import LoadError from "@/components/LoadError.astro";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import type { Flashcard, FlashcardPage } from "@/types";
@@ -123,15 +124,7 @@ const matrix = [
                 Błąd odczytu (jak w src/pages/collection.astro)
               </figcaption>
               <div class="bg-card text-card-foreground border-border w-full rounded-2xl border p-4 sm:p-8">
-                <div
-                  class="border-destructive/50 bg-destructive/10 text-destructive space-y-2 rounded-lg border px-3 py-2 text-sm"
-                  role="alert"
-                >
-                  <p>Nie udało się wczytać kolekcji.</p>
-                  <a href="/dev/collection-states" class:list={buttonVariants({ variant: "link", size: "sm" })}>
-                    Odśwież stronę
-                  </a>
-                </div>
+                <LoadError message="Nie udało się wczytać kolekcji." href="/dev/collection-states" />
               </div>
             </figure>
           </div>

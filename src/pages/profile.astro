@@ -1,7 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import ProfileForm from "@/components/profile/ProfileForm";
-import ProfileLoadError from "@/components/profile/ProfileLoadError.astro";
+import LoadError from "@/components/LoadError.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { AI_MODELS, DEFAULT_AI_MODEL_ID } from "@/lib/ai/models";
 import { getProfile } from "@/lib/services/profiles.service";
@@ -39,7 +39,7 @@ if (client) {
       {profile ? (
         <ProfileForm profile={profile} models={AI_MODELS} defaultModelId={DEFAULT_AI_MODEL_ID} client:load />
       ) : (
-        <ProfileLoadError />
+        <LoadError message="Nie udało się wczytać profilu." href="/profile" />
       )}
     </div>
   </div>

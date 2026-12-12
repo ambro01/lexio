@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import CollectionBrowser from "@/components/collection/CollectionBrowser";
 import { COLLECTION_PAGE_SIZE, listFlashcards, listTags } from "@/lib/services/flashcards.service";
+import LoadError from "@/components/LoadError.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase";
 import type { FlashcardPage } from "@/types";
@@ -44,15 +45,7 @@ if (client) {
       {page ? (
         <CollectionBrowser initialPage={page} tagNames={tagNames} client:load />
       ) : (
-        <div
-          class="border-destructive/50 bg-destructive/10 text-destructive space-y-2 rounded-lg border px-3 py-2 text-sm"
-          role="alert"
-        >
-          <p>Nie udało się wczytać kolekcji.</p>
-          <a href="/collection" class:list={buttonVariants({ variant: "link", size: "sm" })}>
-            Odśwież stronę
-          </a>
-        </div>
+        <LoadError message="Nie udało się wczytać kolekcji." href="/collection" />
       )}
     </div>
   </div>

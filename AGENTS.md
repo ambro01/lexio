@@ -56,7 +56,7 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 - **Kitchen sink**: `/dev/landing-states`, `/dev/dashboard-states`, `/dev/collection-states`, `/dev/add-states`, `/dev/generate-states` and `/dev/profile-states` render every state of those views. `npm run check:ui-literals` enforces this contract on the landing, dashboard, collection, add, generate and profile files.
 - **Decoration** (glows, backgrounds) uses role colours and scale utilities only (`bg-primary/20`, `size-72`, `blur-3xl`), never inline `style` or arbitrary values: the guard does not see inline styles.
 - **Tabs and sticky bars**: a tablist follows the WAI-ARIA keyboard model (one Tab stop, Left/Right/Home/End) via `nextTabIndex` (`src/lib/utils.ts`); a sticky bar uses `bg-background/80`, because `bg-card`/`bg-muted` are translucent under `.dark`.
-- **Shared card**: `ProposalReviewItem` is shared by `/add` and `/generate` and is under the contract. Island requests use `requestJson` from `shared.tsx`; a retry button is offered only when `canRetry(status)` (`src/lib/utils.ts`). A required SSR read that fails renders an alert with a reload link, never an editable empty form (`/collection`, `/profile`).
+- **Shared card**: `ProposalReviewItem` is shared by `/add` and `/generate` and is under the contract. Island requests use `requestJson` from `shared.tsx`; a retry button is offered only when `canRetry(status)` (`src/lib/utils.ts`). A required SSR read that fails renders an alert with a reload link, never an editable empty form: use `src/components/LoadError.astro` (`/collection`, `/profile`).
 
 ### Environment
 

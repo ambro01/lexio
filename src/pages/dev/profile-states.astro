@@ -1,7 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import ProfileForm, { SaveStatus } from "@/components/profile/ProfileForm";
-import ProfileLoadError from "@/components/profile/ProfileLoadError.astro";
+import LoadError from "@/components/LoadError.astro";
 import { Spinner, inputClass, optionClass } from "@/components/collection/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AI_MODELS, DEFAULT_AI_MODEL_ID } from "@/lib/ai/models";
@@ -137,7 +137,7 @@ const matrix = [
             </a>
           </div>
           <p class="text-muted-foreground mb-4 text-sm">(g) Błąd odczytu profilu — bez formularza</p>
-          <ProfileLoadError />
+          <LoadError message="Nie udało się wczytać profilu." href="/dev/profile-states" />
         </section>
       </div>
     </main>

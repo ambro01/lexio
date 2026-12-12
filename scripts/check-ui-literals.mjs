@@ -30,7 +30,7 @@ const FILES = [
   "src/pages/dev/generate-states.astro",
   "src/pages/profile.astro",
   "src/components/profile/ProfileForm.tsx",
-  "src/components/profile/ProfileLoadError.astro",
+  "src/components/LoadError.astro",
   "src/pages/dev/profile-states.astro",
 ];
 const PALETTE =

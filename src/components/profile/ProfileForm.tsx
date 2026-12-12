@@ -20,7 +20,15 @@ function isProfile(body: unknown): body is Profile {
 }
 
 /** The outcome of the last save: "Zapisano", an error box (retry only when `canRetry`), or nothing. */
-export function SaveStatus({ status, onRetry }: { status: SaveState; onRetry?: () => void }) {
+export function SaveStatus({
+  status,
+  onRetry,
+  retryDisabled,
+}: {
+  status: SaveState;
+  onRetry?: () => void;
+  retryDisabled?: boolean;
+}) {
   if (status.name === "saved") {
     return (
       <span className="text-success flex items-center gap-2 text-sm" role="status">
@@ -32,7 +40,11 @@ export function SaveStatus({ status, onRetry }: { status: SaveState; onRetry?: (
   if (status.name === "error") {
     return (
       <div className="w-full">
-        <ErrorBox message={status.message} onRetry={canRetry(status.status) ? onRetry : undefined} />
+        <ErrorBox
+          message={status.message}
+          onRetry={canRetry(status.status) ? onRetry : undefined}
+          retryDisabled={retryDisabled}
+        />
       </div>
     );
   }
@@ -130,6 +142,7 @@ export default function ProfileForm({ profile, models, defaultModelId }: Props) 
           onRetry={() => {
             void save();
           }}
+          retryDisabled={saving}
         />
       </div>
     </form>

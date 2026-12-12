@@ -1,0 +1,22 @@
+---
+import { buttonVariants } from "@/components/ui/button";
+
+// Shown instead of a view's content when a required SSR read fails (/collection, /profile): an alert with a reload
+// link, never an editable empty view, so nothing can be saved over the real data.
+interface Props {
+  message: string;
+  href: string;
+}
+
+const { message, href } = Astro.props;
+---
+
+<div
+  class="border-destructive/50 bg-destructive/10 text-destructive space-y-2 rounded-lg border px-3 py-2 text-sm"
+  role="alert"
+>
+  <p>{message}</p>
+  <a href={href} class:list={buttonVariants({ variant: "link", size: "sm" })}>
+    Odśwież stronę
+  </a>
+</div>
