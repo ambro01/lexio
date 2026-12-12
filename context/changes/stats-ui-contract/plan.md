@@ -232,28 +232,28 @@ None. There is no data or API change.
 
 #### Automated
 
-- [x] 1.1 The guard's regex finds 0 matches in `src/pages/stats.astro` and `src/components/stats/StatsView.astro`
-- [x] 1.2 `stats.astro` contains no markup beyond `Layout`, the frame `div` and `StatsView`; the helpers live only in `StatsView.astro`
-- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 1.1 The guard's regex finds 0 matches in `src/pages/stats.astro` and `src/components/stats/StatsView.astro` — bd2e77d
+- [x] 1.2 `stats.astro` contains no markup beyond `Layout`, the frame `div` and `StatsView`; the helpers live only in `StatsView.astro` — bd2e77d
+- [x] 1.3 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass — bd2e77d
 
 #### Manual
 
-- [x] 1.4 A screenshot of `/stats` with data, at desktop and 375 px, matches the sibling frame (`/profile`); at 375 px only the table scrolls horizontally, the page does not
-- [x] 1.5 Keyboard Tab reaches the back link with a fully visible focus ring
-- [x] 1.6 The figures and verdicts on the live page match the pre-change page for the same account (same numbers, same ✓/✗)
-- [x] 1.7 A forced read failure shows `LoadError` with the reload link and logs one `stats_page_failed` line
+- [x] 1.4 A screenshot of `/stats` with data, at desktop and 375 px, matches the sibling frame (`/profile`); at 375 px only the table scrolls horizontally, the page does not — bd2e77d
+- [x] 1.5 Keyboard Tab reaches the back link with a fully visible focus ring — bd2e77d
+- [x] 1.6 The figures and verdicts on the live page match the pre-change page for the same account (same numbers, same ✓/✗) — bd2e77d
+- [x] 1.7 A forced read failure shows `LoadError` with the reload link and logs one `stats_page_failed` line — bd2e77d
 
 ### Phase 2: States, guard and rule
 
 #### Automated
 
-- [ ] 2.1 `npm run check:ui-literals` passes and covers 33 files
-- [ ] 2.2 The guard fails on a temporary `text-amber-300` in `StatsView.astro` (check, then revert)
-- [ ] 2.3 Staging only `StatsView.astro` runs the guard once in lint-staged
-- [ ] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
-- [ ] 2.5 `/dev/stats-states` returns 404 in the production preview
+- [x] 2.1 `npm run check:ui-literals` passes and covers 33 files
+- [x] 2.2 The guard fails on a temporary `text-amber-300` in `StatsView.astro` (check, then revert)
+- [x] 2.3 Staging only `StatsView.astro` runs the guard once in lint-staged
+- [x] 2.4 `npm run lint`, `npx astro check`, `npm test` and `npm run build` pass
+- [x] 2.5 `/dev/stats-states` returns 404 in the production preview
 
 #### Manual
 
-- [ ] 2.6 At desktop and 375 px, `/dev/stats-states` shows every matrix cell or N/A with a reason, and each labelled view looks as specified
-- [ ] 2.7 Final `/stats` screenshot unchanged compared with phase 1
+- [x] 2.6 At desktop and 375 px, `/dev/stats-states` shows every matrix cell or N/A with a reason, and each labelled view looks as specified
+- [x] 2.7 Final `/stats` screenshot unchanged compared with phase 1

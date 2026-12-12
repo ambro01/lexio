@@ -1,0 +1,213 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import StatsView from "@/components/stats/StatsView.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { buildQualityStats, type OutcomeCount, type QualityStats } from "@/lib/ai/quality-stats";
+import { cn } from "@/lib/utils";
+import type { ProposalOutcome, ProposalSource } from "@/types";
+
+// Dev-only kitchen sink for the stats page's state matrix (visual gate). Fixtures go through buildQualityStats, no
+// Supabase read. Outside dev the page answers 404 with an empty body. A frontmatter `return` is avoided: it crashes
+// the no-misused-promises lint rule on .astro files.
+const enabled = import.meta.env.DEV;
+if (!enabled) {
+  Astro.response.status = 404;
+}
+
+const MODEL = "google/gemini-2.5-flash";
+
+function count(
+  source: ProposalSource,
+  model: string | null,
+  outcome: ProposalOutcome,
+  recent: boolean,
+  n: number,
+): OutcomeCount {
+  return { source, model, outcome, recent, n };
+}
+
+// Lesson outcomes for one model in both periods (recent rows plus older rows).
+function lessonRows(model: string | null, accepted: number, corrected: number, wrong: number): OutcomeCount[] {
+  return [true, false].flatMap((recent) => [
+    count("lesson", model, "accepted_unchanged", recent, accepted),
+    count("lesson", model, "accepted_corrected", recent, corrected),
+    count("lesson", model, "rejected_wrong", recent, wrong),
+  ]);
+}
+
+const views: { label: string; stats: QualityStats | null }[] = [
+  {
+    label: "Cel osiągnięty",
+    stats: buildQualityStats([
+      ...lessonRows(MODEL, 6, 2, 1),
+      ...lessonRows(null, 3, 1, 1),
+      count("lesson", MODEL, "rejected_known", true, 2),
+      count("lesson", MODEL, "rejected_too_easy", false, 3),
+      count("manual", MODEL, "accepted_unchanged", true, 4),
+      count("manual", MODEL, "accepted_corrected", false, 1),
+    ]),
+  },
+  {
+    label: "Poniżej celu",
+    stats: buildQualityStats([...lessonRows(MODEL, 2, 1, 3), count("manual", MODEL, "rejected_wrong", true, 1)]),
+  },
+  {
+    label: "Na granicy (75,0%)",
+    stats: buildQualityStats([
+      count("lesson", MODEL, "accepted_unchanged", true, 2),
+      count("lesson", MODEL, "accepted_corrected", true, 1),
+      count("lesson", MODEL, "rejected_wrong", true, 1),
+    ]),
+  },
+  {
+    label: "Częściowe dane (brak ostatnich 30 dni)",
+    stats: buildQualityStats([
+      count("lesson", MODEL, "accepted_unchanged", false, 5),
+      count("lesson", MODEL, "rejected_wrong", false, 1),
+    ]),
+  },
+  { label: "Pusty", stats: buildQualityStats([]) },
+  { label: "Błąd odczytu", stats: null },
+];
+
+// Static classes that reproduce what buttonVariants applies on :hover and :focus-visible, so both are visible
+// without a pointer or keyboard.
+const focusRing = "border-ring ring-ring/50 ring-3";
+const controls: {
+  label: string;
+  text: string;
+  href: string;
+  variant: "default" | "ghost" | "link";
+  size: "default" | "sm";
+  hover: string;
+}[] = [
+  {
+    label: "Powrót (ghost)",
+    text: "← Dashboard",
+    href: "/dashboard",
+    variant: "ghost",
+    size: "sm",
+    hover: "bg-accent/50",
+  },
+  {
+    label: "CTA pustego stanu (default)",
+    text: "Wygeneruj pierwszą lekcję",
+    href: "/generate",
+    variant: "default",
+    size: "default",
+    hover: "bg-primary/90",
+  },
+  {
+    label: "Odświeżenie w LoadError (link)",
+    text: "Odśwież stronę",
+    href: "/stats",
+    variant: "link",
+    size: "sm",
+    hover: "underline",
+  },
+];
+
+const matrix = [
+  { state: "default", outcome: "pokazany — widoki „Cel osiągnięty”, „Poniżej celu”, „Na granicy”, „Częściowe dane”" },
+  { state: "hover", outcome: "pokazany — statyczna klasa odpowiadająca :hover na linkach (tabela „Kontrolki”)" },
+  { state: "focus-visible", outcome: "pokazany — statyczna klasa pierścienia (ring) jak przy :focus-visible" },
+  { state: "error", outcome: "pokazany — widok „Błąd odczytu” (LoadError z linkiem odświeżenia)" },
+  { state: "empty", outcome: "pokazany — widok „Pusty” (CTA do /generate)" },
+  { state: "disabled", outcome: "N/A — strona tylko do odczytu, żadna kontrolka nie bywa wyłączona" },
+  {
+    state: "loading",
+    outcome: "N/A — statystyki są czytane podczas SSR, bez pobierania po stronie klienta, więc nic nie przeskakuje",
+  },
+];
+---
+
+{enabled && (
+  <Layout title="Stany statystyk — Lexio (dev)">
+    <main class="bg-cosmic text-foreground min-h-screen p-4 sm:p-8">
+      <h1 class="text-3xl font-bold">Stany statystyk</h1>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Strona tylko w trybie deweloperskim. Każda komórka jest podpisana.
+      </p>
+
+      <section aria-label="Macierz stanów" class="mt-6">
+        <h2 class="text-xl font-semibold">Macierz 7 stanów</h2>
+        <ul class="text-muted-foreground mt-2 space-y-1 text-sm">
+          {matrix.map((row) => (
+            <li>
+              <span class="text-foreground font-semibold">{row.state}</span> — {row.outcome}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Widoki statystyk" class="mt-8">
+        <h2 class="text-xl font-semibold">Widoki</h2>
+        <div class="mt-4 grid grid-cols-1 gap-6 2xl:grid-cols-2">
+          {views.map((view) => (
+            <figure class="flex flex-col gap-2">
+              <figcaption class="text-muted-foreground text-center text-sm font-medium">{view.label}</figcaption>
+              <StatsView stats={view.stats} />
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Kontrolki w wymuszonych stanach" class="mt-8">
+        <h2 class="text-xl font-semibold">Kontrolki</h2>
+        <div class="bg-card border-border mt-4 overflow-x-auto rounded-2xl border p-4">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted-foreground">
+              <tr>
+                <th scope="col" class="p-2 font-medium">
+                  Kontrolka
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Spoczynek
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Hover
+                </th>
+                <th scope="col" class="p-2 font-medium">
+                  Focus-visible
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {controls.map((control) => (
+                <tr class="border-border border-t">
+                  <th scope="row" class="p-2 font-medium">
+                    {control.label}
+                  </th>
+                  <td class="p-2">
+                    <a
+                      href={control.href}
+                      class:list={buttonVariants({ variant: control.variant, size: control.size })}
+                    >
+                      {control.text}
+                    </a>
+                  </td>
+                  <td class="p-2">
+                    <a
+                      href={control.href}
+                      class:list={cn(buttonVariants({ variant: control.variant, size: control.size }), control.hover)}
+                    >
+                      {control.text}
+                    </a>
+                  </td>
+                  <td class="p-2">
+                    <a
+                      href={control.href}
+                      class:list={cn(buttonVariants({ variant: control.variant, size: control.size }), focusRing)}
+                    >
+                      {control.text}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </Layout>
+)}
