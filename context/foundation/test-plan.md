@@ -67,12 +67,12 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status        | Change folder                              |
-| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | ------------- | ------------------------------------------ |
-| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | change opened | context/changes/testing-sql-data-contract/ |
-| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | not started   | —                                          |
-| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | not started   | —                                          |
-| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | not started   | —                                          |
+| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status      | Change folder                                    |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | ----------- | ------------------------------------------------ |
+| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete    | context/changes/testing-sql-data-contract/       |
+| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete    | context/changes/testing-review-queue-scheduling/ |
+| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | not started | —                                                |
+| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | not started | —                                                |
 
 No dedicated AI-native phase: deterministic integration tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
 
@@ -129,7 +129,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Oracle**: expectations are literals from the PRD and `docs/reference/contract-surfaces.md`, with the formula written out in a comment on the fixture counts (`// rate = (3 + 1) / (3 + 1 + 2)`). Never compute an expected value with a production helper or constant.
 - **Backdating exception**: `insertBackdatedOutcome(client, row, daysAgo)` is the only direct write to `proposal_outcomes` (rows older than 30 days, or `model = null`). Keep every such insert in that helper; never copy it into `src/`.
 - **Raw-shape assertion**: add one to `rpc-contract.test.ts` for any new or redefined RPC the app reads. Call it with `client.rpc(...).overrideTypes<RawRow[], { merge: false }>()`, assert the exact key set and value types against contract-surfaces; do not trust the generated types.
-- **Reference tests**: `tests/db/proposal-set.test.ts` (set acceptance, merge, rollback), `tests/db/quality-rate.test.ts` (aggregation vs PRD formula, 30-day window), `tests/db/rpc-contract.test.ts` (raw RPC shapes).
+- **Reference tests**: `tests/db/proposal-set.test.ts` (set acceptance, merge, rollback), `tests/db/quality-rate.test.ts` (aggregation vs PRD formula, 30-day window), `tests/db/review-queue.test.ts` (review queue and ratings against the DB clock, see §6.3), `tests/db/rpc-contract.test.ts` (raw RPC shapes).
 
 **Post-`db push` checklist** (manual, under 5 minutes; migrations first, code second):
 
@@ -141,7 +141,17 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.3 Adding a test for a time-dependent rule
 
-- TBD — see §3 Phase 2 for the due / mastered / session-limit pattern with a fixed clock.
+- **Where**: `tests/db/<area>.test.ts`, with the same harness as §6.2 (one user per file, anon-key clients, `acceptBody` to create cards). A rule decided in SQL against `now()` (e.g. "is due" in `review_queue`) is tested here; pure TS date logic would be a unit test next to its module.
+- **Time rule**: never freeze time. The DB compares against its own clock, which fake timers cannot reach, so **no fake timers in `tests/db/`**. Instead place the card's history relative to the current clock with a margin of **at least 1 minute** on every side of a boundary, so clock skew between Node and the DB and test duration cannot flip a result.
+- **Making a card due or not due**:
+  - _Through the real scheduler_ (preferred when the rule is "a rating reschedules"): `rateCard(client, id, rating, now)` and `setMastered(client, id, mastered, now)` take `now`. A `now` in the past yields a `due` already in the past for the DB clock — e.g. `rateCard(…, "again", new Date(Date.now() - 30 * MINUTE_MS))` makes a really-rated card due again without waiting. `rateCard(…, "good", new Date())` makes it not due.
+  - _Hand-made state_ (boundaries and ordering): `writeHandMadeState(client, cardId, { dueOffsetMs, state?, reps? })` from `tests/db/support.ts` — `due = now + dueOffsetMs`. It is the only direct state write; it must be the card's first state write, and it never goes into `src/`.
+  - Example, "due tomorrow is not in review today": `writeHandMadeState(client, id, { dueOffsetMs: DAY_MS })`, then `expect(await queueIds(client, { limit: 100 })).not.toContain(id)`; add the edge `{ dueOffsetMs: -MINUTE_MS }` → `toContain(id)`.
+- **Read back**: `queueIds(client, { tagId?, limit })` (ids in queue order), `loadReviewQueue` for flags (`isNew`, `mastered`), `stateRow` for the stored `due` / `reps`, `logCount` for `review_log` rows, `cardIdsByWord` / `tagIdByName` for ids.
+- **Assertions under fuzz**: the production scheduler fuzzes intervals, so assert relations, never exact intervals: in / not in a queue, order of ids, "stored `due` later than the rating time", "second `due` later than the first", row counts. Exact FSRS intervals belong to `src/lib/review/scheduler.test.ts`.
+- **Ordering among new cards**: cards accepted in one `acceptBody` call share `created_at` (ties fall back to random `id` order). To assert their order, create them in separate `acceptBody` calls; otherwise assert them as a set.
+- **Exact queue contents**: when a test asserts the whole general queue (e.g. a limit), give it its own `signUpUser(...)` so cards from other `describe` blocks cannot fill it.
+- **Reference test**: `tests/db/review-queue.test.ts` (due boundary, due order, limits, unknown tag, "Opanowane" undo, real ratings).
 
 ### 6.4 Adding a test for a new id-based endpoint or DB function
 
@@ -156,6 +166,12 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Covered: set acceptance through schema → `toAcceptSetItems` → `accept_proposal_set` (cards, tags, one outcome row per proposal, rollback on an unknown outcome), the quality rate from `proposal_outcome_stats` vs the PRD formula (lesson / manual split, 30-day window, per model, word selection), and the raw shapes of both RPCs (risks #1, #2, #6).
 - Pinned current behaviour: a word repeated in one set merges into the first card but writes two outcome rows, so it counts twice in the rate; an accepted `inCollection` item is always `accepted_unchanged`.
 - Observation (not fixed): the `proposal_outcomes` insert-own policy lets a signed-in user insert their own outcome rows directly, including backdated ones; the suite relies on this for `insertBackdatedOutcome`.
+
+**Phase 2 — Review queue and scheduling** (`context/changes/testing-review-queue-scheduling/`)
+
+- Covered (risk #3): the due boundary (±1 minute against the DB clock), order among due cards and ahead of new cards, the general limit with a surplus of eligible cards, an unknown tag → empty list, "Opanowane" undo on a reviewed card (back in general only if its stored `due` has passed; `due` / `reps` unchanged), a real rating through the scheduler leaving the queue and coming back when due, and the raw shape of `review_queue` in `rpc-contract.test.ts`.
+- Pinned current behaviour: the session limit also applies to a tag review (FR-010 names it for general mode only).
+- Left in place: the `check-rls` S-06 steps (overdue before new, mastered / not-yet-due absent from general, tag order, limit 0 / 101 → `22023`, master / un-master of a never-reviewed card) stay in `scripts/check-rls.mjs`; the DB suite covers only the gaps.
 
 ## 7. What We Deliberately Don't Test
 

@@ -267,21 +267,21 @@ None — no schema change.
 
 #### Automated
 
-- [x] 2.1 `npm run test:db` passes against a freshly reset local stack, including all 8 review-queue tests
-- [x] 2.2 `npm run test:db` passes twice in a row on the same stack (no dependence on leftover data)
-- [x] 2.3 `npm run lint` and `npx astro check` pass with the new file
+- [x] 2.1 `npm run test:db` passes against a freshly reset local stack, including all 8 review-queue tests — 4778ed1
+- [x] 2.2 `npm run test:db` passes twice in a row on the same stack (no dependence on leftover data) — 4778ed1
+- [x] 2.3 `npm run lint` and `npx astro check` pass with the new file — 4778ed1
 
 #### Manual
 
-- [x] 2.4 Mutation check: temporarily change `rs.due <= now()` to `rs.due < now() - interval '1 hour'` in a local copy of `review_queue` (apply with `npx supabase db reset`), confirm tests 1 and 8 fail; revert and reset
-- [x] 2.5 Mutation check: temporarily drop `rs.mastered_at is null` from the general branch, confirm test 6 fails; revert and reset
+- [x] 2.4 Mutation check: temporarily change `rs.due <= now()` to `rs.due < now() - interval '1 hour'` in a local copy of `review_queue` (apply with `npx supabase db reset`), confirm tests 1 and 8 fail; revert and reset — 4778ed1
+- [x] 2.5 Mutation check: temporarily drop `rs.mastered_at is null` from the general branch, confirm test 6 fails; revert and reset — 4778ed1
 
 ### Phase 3: Cookbook + plan sync
 
 #### Automated
 
-- [ ] 3.1 `npm run lint` passes (no doc lint regressions)
+- [x] 3.1 `npm run lint` passes (no doc lint regressions)
 
 #### Manual
 
-- [ ] 3.2 §6.3 can be followed by someone new to write a "due tomorrow" test without reading this plan
+- [x] 3.2 §6.3 can be followed by someone new to write a "due tomorrow" test without reading this plan
