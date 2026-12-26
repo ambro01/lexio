@@ -364,11 +364,11 @@ exactly the drift risk #2 describes.
 
 #### Automated
 
-- [ ] 3.1 CI `smoke` job runs `npm run test:db` and passes
-- [x] 3.2 `npm run lint` passes
-- [x] 3.3 `test:db` is found in ci.yml, AGENTS.md and test-plan.md
+- [x] 3.1 CI `smoke` job runs `npm run test:db` and passes — 929fafe
+- [x] 3.2 `npm run lint` passes — 929fafe
+- [x] 3.3 `test:db` is found in ci.yml, AGENTS.md and test-plan.md — 929fafe
 
 #### Manual
 
-- [x] 3.4 §6.2 is a complete "how to add a DB test" answer
-- [x] 3.5 Post-`db push` checklist runs in under 5 minutes and names the order
+- [x] 3.4 §6.2 is a complete "how to add a DB test" answer — 929fafe
+- [x] 3.5 Post-`db push` checklist runs in under 5 minutes and names the order — 929fafe

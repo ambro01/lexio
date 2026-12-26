@@ -1,7 +1,7 @@
 ---
 change_id: testing-sql-data-contract
 title: Testing sql data contract
-status: implementing
+status: implemented
 created: 2026-12-26
 updated: 2026-12-26
 archived_at: null
