@@ -280,8 +280,8 @@ None — no schema change.
 
 #### Automated
 
-- [x] 3.1 `npm run lint` passes (no doc lint regressions)
+- [x] 3.1 `npm run lint` passes (no doc lint regressions) — dd1f66a
 
 #### Manual
 
-- [x] 3.2 §6.3 can be followed by someone new to write a "due tomorrow" test without reading this plan
+- [x] 3.2 §6.3 can be followed by someone new to write a "due tomorrow" test without reading this plan — dd1f66a
