@@ -164,3 +164,70 @@ export async function ownOutcomeCount(client: DbClient): Promise<number> {
   }
   return count;
 }
+
+// ---------------------------------------------------------------------------
+// Reading back what a set stored (RLS: select-own)
+// ---------------------------------------------------------------------------
+
+export interface OwnCard {
+  word: string;
+  translation: string;
+  /** Tag names, sorted. */
+  tags: string[];
+}
+
+/** Every card of the user with its tag names, sorted by word. */
+export async function ownCards(client: DbClient): Promise<OwnCard[]> {
+  const { data, error } = await client
+    .from("flashcards")
+    .select("word, translation, flashcard_tags(tag:tags(name))")
+    .overrideTypes<
+      { word: string; translation: string; flashcard_tags: { tag: { name: string } | null }[] }[],
+      { merge: false }
+    >();
+  if (error) {
+    throw new Error(`card read failed: ${error.code} ${error.message}`);
+  }
+  return data
+    .map((row) => ({
+      word: row.word,
+      translation: row.translation,
+      tags: row.flashcard_tags.flatMap((link) => (link.tag ? [link.tag.name] : [])).sort(),
+    }))
+    .sort((a, b) => a.word.localeCompare(b.word));
+}
+
+export interface OwnOutcomeRow {
+  set_id: string;
+  word: string;
+  outcome: string;
+  merged: boolean;
+  source: string;
+  tag_name: string | null;
+  model: string | null;
+}
+
+/** The user's outcome rows recorded with this tag name. */
+export async function ownOutcomesByTag(client: DbClient, tagName: string): Promise<OwnOutcomeRow[]> {
+  const { data, error } = await client
+    .from("proposal_outcomes")
+    .select("set_id, word, outcome, merged, source, tag_name, model")
+    .eq("tag_name", tagName)
+    .overrideTypes<OwnOutcomeRow[], { merge: false }>();
+  if (error) {
+    throw new Error(`outcome read failed: ${error.code} ${error.message}`);
+  }
+  return data;
+}
+
+/** The number of the user's own cards (RLS: select-own). */
+export async function ownCardCount(client: DbClient): Promise<number> {
+  const { count, error } = await client.from("flashcards").select("*", { count: "exact", head: true });
+  if (error) {
+    throw new Error(`card count failed: ${error.code} ${error.message}`);
+  }
+  if (count === null) {
+    throw new Error("card count returned no count");
+  }
+  return count;
+}

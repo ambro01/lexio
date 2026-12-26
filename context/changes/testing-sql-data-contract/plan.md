@@ -338,27 +338,27 @@ exactly the drift risk #2 describes.
 
 #### Automated
 
-- [x] 1.1 `npm run test:db` passes against a freshly reset local stack
-- [x] 1.2 `npm run test:db` without env fails with the helper's message
-- [x] 1.3 `npm test` passes and lists no file under `tests/db/`
-- [x] 1.4 `npm run lint` and `npx astro check` pass with the new files
+- [x] 1.1 `npm run test:db` passes against a freshly reset local stack — 9a91f40
+- [x] 1.2 `npm run test:db` without env fails with the helper's message — 9a91f40
+- [x] 1.3 `npm test` passes and lists no file under `tests/db/` — 9a91f40
+- [x] 1.4 `npm run lint` and `npx astro check` pass with the new files — 9a91f40
 
 #### Manual
 
-- [x] 1.5 Renaming an outcome value in the expectation makes the contract test fail readably
+- [x] 1.5 Renaming an outcome value in the expectation makes the contract test fail readably — 9a91f40
 
 ### Phase 2: Set acceptance + quality rate (#1, #6)
 
 #### Automated
 
-- [ ] 2.1 `npm run test:db` passes including `proposal-set.test.ts` and `quality-rate.test.ts`
-- [ ] 2.2 `npm run lint` and `npx astro check` pass
-- [ ] 2.3 No DB test imports production metric helpers to compute expectations
+- [x] 2.1 `npm run test:db` passes including `proposal-set.test.ts` and `quality-rate.test.ts`
+- [x] 2.2 `npm run lint` and `npx astro check` pass
+- [x] 2.3 No DB test imports production metric helpers to compute expectations
 
 #### Manual
 
-- [ ] 2.4 Every expected rate has a PRD-formula comment a reviewer can recompute
-- [ ] 2.5 Changing one expected literal fails exactly the related test
+- [x] 2.4 Every expected rate has a PRD-formula comment a reviewer can recompute
+- [x] 2.5 Changing one expected literal fails exactly the related test
 
 ### Phase 3: CI gate + cookbook
 
