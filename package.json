@@ -11,6 +11,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
     "smoke": "node scripts/smoke.mjs",
     "check:rls": "node scripts/check-rls.mjs",
     "check:client-only": "node scripts/check-client-only.mjs",
