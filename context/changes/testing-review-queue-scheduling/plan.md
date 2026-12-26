@@ -255,26 +255,26 @@ None — no schema change.
 
 #### Automated
 
-- [x] 1.1 `npm run test:db` passes against a freshly reset local stack (`npx supabase db reset` first), including the new `review_queue` contract test
-- [x] 1.2 `npm test` passes and lists no file under `tests/db/`
-- [x] 1.3 `npm run lint` and `npx astro check` pass with the changed files
+- [x] 1.1 `npm run test:db` passes against a freshly reset local stack (`npx supabase db reset` first), including the new `review_queue` contract test — f6a48c4
+- [x] 1.2 `npm test` passes and lists no file under `tests/db/` — f6a48c4
+- [x] 1.3 `npm run lint` and `npx astro check` pass with the changed files — f6a48c4
 
 #### Manual
 
-- [x] 1.4 Temporarily removing `mastered` from the expected key set makes the contract test fail with a readable message, then revert
+- [x] 1.4 Temporarily removing `mastered` from the expected key set makes the contract test fail with a readable message, then revert — f6a48c4
 
 ### Phase 2: Queue and rating behaviour suite
 
 #### Automated
 
-- [ ] 2.1 `npm run test:db` passes against a freshly reset local stack, including all 8 review-queue tests
-- [ ] 2.2 `npm run test:db` passes twice in a row on the same stack (no dependence on leftover data)
-- [ ] 2.3 `npm run lint` and `npx astro check` pass with the new file
+- [x] 2.1 `npm run test:db` passes against a freshly reset local stack, including all 8 review-queue tests
+- [x] 2.2 `npm run test:db` passes twice in a row on the same stack (no dependence on leftover data)
+- [x] 2.3 `npm run lint` and `npx astro check` pass with the new file
 
 #### Manual
 
-- [ ] 2.4 Mutation check: temporarily change `rs.due <= now()` to `rs.due < now() - interval '1 hour'` in a local copy of `review_queue` (apply with `npx supabase db reset`), confirm tests 1 and 8 fail; revert and reset
-- [ ] 2.5 Mutation check: temporarily drop `rs.mastered_at is null` from the general branch, confirm test 6 fails; revert and reset
+- [x] 2.4 Mutation check: temporarily change `rs.due <= now()` to `rs.due < now() - interval '1 hour'` in a local copy of `review_queue` (apply with `npx supabase db reset`), confirm tests 1 and 8 fail; revert and reset
+- [x] 2.5 Mutation check: temporarily drop `rs.mastered_at is null` from the general branch, confirm test 6 fails; revert and reset
 
 ### Phase 3: Cookbook + plan sync
 
