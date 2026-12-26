@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/db/database.types";
 import { acceptRequestSchema, toAcceptSetItems, type AcceptRequestBody } from "@/lib/ai/outcomes";
 import { acceptProposalSet } from "@/lib/services/flashcards.service";
+import { loadReviewQueue } from "@/lib/services/review.service";
 import type { AcceptSetResult, ProposalOutcome, ProposalSource } from "@/types";
 
 export type DbClient = SupabaseClient<Database>;
@@ -228,6 +229,105 @@ export async function ownCardCount(client: DbClient): Promise<number> {
   }
   if (count === null) {
     throw new Error("card count returned no count");
+  }
+  return count;
+}
+
+// ---------------------------------------------------------------------------
+// Review helpers: card ids, hand-made state rows and the queue (RLS: select-own)
+// ---------------------------------------------------------------------------
+
+/** The user's card ids keyed by word. */
+export async function cardIdsByWord(client: DbClient): Promise<Map<string, string>> {
+  const { data, error } = await client.from("flashcards").select("id, word");
+  if (error) {
+    throw new Error(`card id read failed: ${error.code} ${error.message}`);
+  }
+  return new Map(data.map((row) => [row.word, row.id]));
+}
+
+export interface HandMadeStateInput {
+  /** `due = Date.now() + dueOffsetMs`: negative for a card already due, positive for one not yet due. */
+  dueOffsetMs: number;
+  /** FSRS state 0-3; defaults to 2 (review). */
+  state?: number;
+  reps?: number;
+}
+
+/**
+ * TEST-ONLY exception to the rule "card states come from the FSRS scheduler (rateCard)": writes a card's first
+ * state row through `record_review` with `p_expected_reps = null` and a hand-made `p_state` (`due` relative to now,
+ * `last_review` three days ago), as scripts/check-rls.mjs does. This is the only way to place a card's `due` at a
+ * chosen point relative to the database clock. Keep every such write in this helper; never copy it into `src/`.
+ */
+export async function writeHandMadeState(
+  client: DbClient,
+  cardId: string,
+  { dueOffsetMs, state = 2, reps = 1 }: HandMadeStateInput,
+): Promise<void> {
+  const now = Date.now();
+  const { error } = await client.rpc("record_review", {
+    p_flashcard_id: cardId,
+    // The SQL parameter accepts null (no state row yet); the generated type marks every function argument as non-null.
+    p_expected_reps: null as unknown as number,
+    p_rating: 3,
+    p_state: {
+      due: new Date(now + dueOffsetMs).toISOString(),
+      stability: 3.5,
+      difficulty: 5,
+      scheduled_days: 3,
+      learning_steps: 0,
+      reps,
+      lapses: 0,
+      state,
+      last_review: new Date(now - 3 * DAY_MS).toISOString(),
+    },
+  });
+  if (error) {
+    throw new Error(`hand-made state write failed: ${error.code} ${error.message}`);
+  }
+}
+
+/** The ids `loadReviewQueue` returns, in queue order. */
+export async function queueIds(client: DbClient, options: { tagId?: string; limit: number }): Promise<string[]> {
+  const cards = await loadReviewQueue(client, options);
+  return cards.map((card) => card.id);
+}
+
+/** The user's tag id for this name. */
+export async function tagIdByName(client: DbClient, name: string): Promise<string> {
+  const { data, error } = await client.from("tags").select("id").eq("name", name).maybeSingle();
+  if (error) {
+    throw new Error(`tag read failed: ${error.code} ${error.message}`);
+  }
+  if (!data) {
+    throw new Error(`tag read failed: no tag named ${name}`);
+  }
+  return data.id;
+}
+
+export type StateRow = Database["public"]["Tables"]["review_states"]["Row"];
+
+/** The card's stored `review_states` row, or null when it has none. */
+export async function stateRow(client: DbClient, cardId: string): Promise<StateRow | null> {
+  const { data, error } = await client.from("review_states").select("*").eq("flashcard_id", cardId).maybeSingle();
+  if (error) {
+    throw new Error(`state read failed: ${error.code} ${error.message}`);
+  }
+  return data;
+}
+
+/** The number of the card's `review_log` rows. */
+export async function logCount(client: DbClient, cardId: string): Promise<number> {
+  const { count, error } = await client
+    .from("review_log")
+    .select("*", { count: "exact", head: true })
+    .eq("flashcard_id", cardId);
+  if (error) {
+    throw new Error(`log count failed: ${error.code} ${error.message}`);
+  }
+  if (count === null) {
+    throw new Error("log count returned no count");
   }
   return count;
 }

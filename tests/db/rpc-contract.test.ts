@@ -1,11 +1,12 @@
-// Contract test (test plan risk #2): the raw shapes of accept_proposal_set and proposal_outcome_stats, as documented
-// in docs/reference/contract-surfaces.md, on a DB built from zero by the migrations. The generated types are not
+// Contract test (test plan risks #2 and #3): the raw shapes of accept_proposal_set, proposal_outcome_stats and
+// review_queue, as documented in docs/reference/contract-surfaces.md, on a DB built from zero by the migrations. The generated types are not
 // trusted here (they mark `model` non-null and `n` a number), so raw rows are read as plain records.
 // Expected values are literals from contract-surfaces, never production constants or helpers.
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   acceptBody,
   acceptedItem,
+  cardIdsByWord,
   insertBackdatedOutcome,
   lessonBody,
   ownOutcomeCount,
@@ -14,6 +15,7 @@ import {
   signUpUser,
   TEST_MODEL,
   type TestUser,
+  writeHandMadeState,
 } from "./support";
 
 // contract-surfaces: `proposal_outcomes.source` and `proposal_outcomes.outcome` values.
@@ -149,5 +151,78 @@ describe("proposal_outcome_stats", () => {
     expect(nullModel).toHaveLength(1);
     expect(nullModel[0]).toMatchObject({ source: "lesson", outcome: "rejected_wrong", recent: false });
     expect(Number(nullModel[0]?.n)).toBe(1);
+  });
+});
+
+describe("review_queue", () => {
+  // contract-surfaces: the `review_queue` row — the card content columns plus due, state and mastered.
+  const DOCUMENTED_QUEUE_KEYS = [
+    "additional_meanings",
+    "cefr",
+    "due",
+    "example_sentence",
+    "id",
+    "mastered",
+    "state",
+    "translation",
+    "word",
+  ];
+  const newWord = "contract queue new";
+  const reviewedWord = "contract queue reviewed";
+  // Own user: the file user's cards from the other blocks are new, so they would be in the general queue too.
+  let queueUser: TestUser;
+  let newId: string;
+  let reviewedId: string;
+
+  beforeAll(async () => {
+    queueUser = await signUpUser("db-rpc-contract-queue");
+    await acceptBody(
+      queueUser.client,
+      lessonBody("Contract queue", [acceptedItem(proposal(newWord)), acceptedItem(proposal(reviewedWord))]),
+    );
+    const ids = await cardIdsByWord(queueUser.client);
+    newId = ids.get(newWord) ?? "";
+    reviewedId = ids.get(reviewedWord) ?? "";
+    // Due an hour ago, so the reviewed card is in the general queue next to the never-reviewed one.
+    await writeHandMadeState(queueUser.client, reviewedId, { dueOffsetMs: -60 * 60 * 1000 });
+  });
+
+  async function rawQueue(): Promise<RawRow[]> {
+    const { data, error } = await queueUser.client
+      .rpc("review_queue", { p_limit: 10 })
+      .overrideTypes<RawRow[], { merge: false }>();
+    expect(error).toBeNull();
+    return data ?? [];
+  }
+
+  it("every row has exactly the documented columns", async () => {
+    const rows = await rawQueue();
+
+    expect(rows.map((row) => row.id).sort(), JSON.stringify(rows)).toEqual([newId, reviewedId].sort());
+    for (const row of rows) {
+      expect(Object.keys(row).sort(), JSON.stringify(row)).toEqual(DOCUMENTED_QUEUE_KEYS);
+    }
+  });
+
+  it("a never-reviewed card comes back with due === null, state === null and mastered === false", async () => {
+    const rows = await rawQueue();
+
+    const row = rows.find((candidate) => candidate.id === newId);
+    expect(row, `never-reviewed card in the queue: ${JSON.stringify(rows)}`).toBeDefined();
+    expect(row?.due, JSON.stringify(row)).toBeNull();
+    expect(row?.state, JSON.stringify(row)).toBeNull();
+    expect(row?.mastered, JSON.stringify(row)).toBe(false);
+  });
+
+  it("a reviewed card comes back with a timestamp string due, a number state and a boolean mastered", async () => {
+    const rows = await rawQueue();
+
+    const row = rows.find((candidate) => candidate.id === reviewedId);
+    expect(row, `reviewed card in the queue: ${JSON.stringify(rows)}`).toBeDefined();
+    const context = JSON.stringify(row);
+    expect(typeof row?.due, context).toBe("string");
+    expect(Number.isNaN(Date.parse(String(row?.due))), `due is a parsable timestamp: ${context}`).toBe(false);
+    expect(typeof row?.state, context).toBe("number");
+    expect(typeof row?.mastered, context).toBe("boolean");
   });
 });
