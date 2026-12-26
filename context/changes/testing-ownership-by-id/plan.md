@@ -322,25 +322,25 @@ under the local auth sign-up rate limit (`vitest.db.config.ts`).
 
 #### Automated
 
-- [x] 1.1 `npm run test:db` passes with `migration-guard.test.ts` included
-- [x] 1.2 `npm run lint` and `npx astro check` pass
+- [x] 1.1 `npm run test:db` passes with `migration-guard.test.ts` included — 72a03f8
+- [x] 1.2 `npm run lint` and `npx astro check` pass — 72a03f8
 
 #### Manual
 
-- [x] 1.3 Red check: `security definer` in a scratch migration fails the guard naming the file; in a comment it does not
+- [x] 1.3 Red check: `security definer` in a scratch migration fails the guard naming the file; in a comment it does not — 72a03f8
 
 ### Phase 2: Two-user ownership suite
 
 #### Automated
 
-- [ ] 2.1 `npm run test:db` passes with `ownership.test.ts` included (9 parity rows plus queue and tag checks)
-- [ ] 2.2 `npm run check:rls` still passes (unchanged)
-- [ ] 2.3 `npm run lint` and `npx astro check` pass
+- [x] 2.1 `npm run test:db` passes with `ownership.test.ts` included (9 parity rows plus queue and tag checks)
+- [x] 2.2 `npm run check:rls` still passes (unchanged)
+- [x] 2.3 `npm run lint` and `npx astro check` pass
 
 #### Manual
 
-- [ ] 2.4 Red check: removing the `set_flashcard_mastered` visibility check fails rows 8–9 on parity
-- [ ] 2.5 Red check: swapping the row 4 fixture id for a random uuid fails the positive control
+- [x] 2.4 Red check: removing the `set_flashcard_mastered` visibility check fails rows 8–9 on parity
+- [x] 2.5 Red check: swapping the row 4 fixture id for a random uuid fails the positive control
 
 ### Phase 3: Cookbook and plan sync
 
