@@ -351,24 +351,24 @@ exactly the drift risk #2 describes.
 
 #### Automated
 
-- [x] 2.1 `npm run test:db` passes including `proposal-set.test.ts` and `quality-rate.test.ts`
-- [x] 2.2 `npm run lint` and `npx astro check` pass
-- [x] 2.3 No DB test imports production metric helpers to compute expectations
+- [x] 2.1 `npm run test:db` passes including `proposal-set.test.ts` and `quality-rate.test.ts` — 517aac6
+- [x] 2.2 `npm run lint` and `npx astro check` pass — 517aac6
+- [x] 2.3 No DB test imports production metric helpers to compute expectations — 517aac6
 
 #### Manual
 
-- [x] 2.4 Every expected rate has a PRD-formula comment a reviewer can recompute
-- [x] 2.5 Changing one expected literal fails exactly the related test
+- [x] 2.4 Every expected rate has a PRD-formula comment a reviewer can recompute — 517aac6
+- [x] 2.5 Changing one expected literal fails exactly the related test — 517aac6
 
 ### Phase 3: CI gate + cookbook
 
 #### Automated
 
 - [ ] 3.1 CI `smoke` job runs `npm run test:db` and passes
-- [ ] 3.2 `npm run lint` passes
-- [ ] 3.3 `test:db` is found in ci.yml, AGENTS.md and test-plan.md
+- [x] 3.2 `npm run lint` passes
+- [x] 3.3 `test:db` is found in ci.yml, AGENTS.md and test-plan.md
 
 #### Manual
 
-- [ ] 3.4 §6.2 is a complete "how to add a DB test" answer
-- [ ] 3.5 Post-`db push` checklist runs in under 5 minutes and names the order
+- [x] 3.4 §6.2 is a complete "how to add a DB test" answer
+- [x] 3.5 Post-`db push` checklist runs in under 5 minutes and names the order

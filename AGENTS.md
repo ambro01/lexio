@@ -28,7 +28,8 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 - `npm run check:rls` — two-user RLS isolation and one-word-per-user check (`scripts/check-rls.mjs`) against local Supabase; needs `SUPABASE_URL` / `SUPABASE_KEY` env (values from `npx supabase status -o env`). CI runs it in the smoke job.
 - `npm run check:client-only` — fails if pdf.js code reached the server bundle (`scripts/check-client-only.mjs` scans `dist/server`); run after `npm run build`. CI runs it in the ci job after the build.
 - `npm run check:ui-literals` — fails on palette classes, colour literals or arbitrary px/rem values in the dashboard, collection and add files (`scripts/check-ui-literals.mjs`). CI runs it in the ci job after lint; the pre-commit hook runs it via `lint-staged`.
-- `npm test` — Vitest unit tests (`src/**/*.test.ts`, config in `vitest.config.ts`); no network or API key needed. Import `describe`/`it`/`expect` from `vitest` explicitly (no globals). Modules under test must not import `astro:*`. CI runs it after lint.
+- `npm test` — Vitest unit tests (`src/**/*.test.ts`, config in `vitest.config.ts`); no network or API key needed. Import `describe`/`it`/`expect` from `vitest` explicitly (no globals). Modules under test must not import `astro:*`. CI runs it after lint. DB tests are not part of it (see `npm run test:db`).
+- `npm run test:db` — Vitest DB integration + contract suite (`tests/db/**/*.test.ts`, config in `vitest.db.config.ts`) against the local Supabase; needs `SUPABASE_URL` / `SUPABASE_KEY` of the local stack (`API_URL` / `ANON_KEY` from `npx supabase status -o env`). CI runs it in the smoke job after `check:rls`.
 
 ## Architecture
 

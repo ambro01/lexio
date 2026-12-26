@@ -53,6 +53,10 @@ jobs:
         run: |
           source supabase.env
           SUPABASE_URL="$API_URL" SUPABASE_KEY="$ANON_KEY" npm run check:rls
+      - name: Run DB integration and contract suite
+        run: |
+          source supabase.env
+          SUPABASE_URL="$API_URL" SUPABASE_KEY="$ANON_KEY" npm run test:db
       - run: npm run build
       - name: Run smoke test against production preview
         run: |
