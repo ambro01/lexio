@@ -333,21 +333,21 @@ under the local auth sign-up rate limit (`vitest.db.config.ts`).
 
 #### Automated
 
-- [x] 2.1 `npm run test:db` passes with `ownership.test.ts` included (9 parity rows plus queue and tag checks)
-- [x] 2.2 `npm run check:rls` still passes (unchanged)
-- [x] 2.3 `npm run lint` and `npx astro check` pass
+- [x] 2.1 `npm run test:db` passes with `ownership.test.ts` included (9 parity rows plus queue and tag checks) — df1148d
+- [x] 2.2 `npm run check:rls` still passes (unchanged) — df1148d
+- [x] 2.3 `npm run lint` and `npx astro check` pass — df1148d
 
 #### Manual
 
-- [x] 2.4 Red check: removing the `set_flashcard_mastered` visibility check fails rows 8–9 on parity
-- [x] 2.5 Red check: swapping the row 4 fixture id for a random uuid fails the positive control
+- [x] 2.4 Red check: removing the `set_flashcard_mastered` visibility check fails rows 8–9 on parity — df1148d
+- [x] 2.5 Red check: swapping the row 4 fixture id for a random uuid fails the positive control — df1148d
 
 ### Phase 3: Cookbook and plan sync
 
 #### Automated
 
-- [ ] 3.1 `npm run lint` passes
+- [x] 3.1 `npm run lint` passes
 
 #### Manual
 
-- [ ] 3.2 §6.4 reads as a usable recipe without the plan, and §3 row 3 reads `complete`
+- [x] 3.2 §6.4 reads as a usable recipe without the plan, and §3 row 3 reads `complete`

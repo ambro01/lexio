@@ -71,7 +71,7 @@ orchestrator updates Status as artifacts appear on disk.
 | --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | ----------- | ------------------------------------------------ |
 | 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete    | context/changes/testing-sql-data-contract/       |
 | 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete    | context/changes/testing-review-queue-scheduling/ |
-| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | planned     | context/changes/testing-ownership-by-id/         |
+| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete    | context/changes/testing-ownership-by-id/         |
 | 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | not started | —                                                |
 
 No dedicated AI-native phase: deterministic integration tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
@@ -155,7 +155,20 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.4 Adding a test for a new id-based endpoint or DB function
 
-- TBD — see §3 Phase 3 for the two-user ownership-denial pattern.
+- **When**: any new endpoint, service function or RPC that takes a card, tag or other row id from the caller. Add a row to `tests/db/ownership.test.ts`; do not start a new file.
+- **Where and run**: `tests/db/ownership.test.ts`, run with `npm run test:db` exactly as in §6.2 (local Supabase, `SUPABASE_URL` / `SUPABASE_KEY` from `npx supabase status -o env`; CI `smoke` job).
+- **Two users**: user A owns the fixtures, user B attacks them. Both come from `signUpUser` in the file's `beforeAll`. A gets one card per operation that changes its card (delete, rate, master…), all from one `acceptBody` call, so rows do not depend on test order; ids come from `cardIdsByWord` / `tagIdByName`. Put any state a row needs (reviewed, mastered) in place through the real service (`rateCard`, `setMastered`). B saves a card and tag of its own, so a write that lands in B's account shows up in B's snapshot.
+- **Entry point**: the service function the endpoint calls, with B's anon-key client, never a raw table call. Use a raw PostgREST call only where no service exists but PostgREST still exposes the operation (e.g. `tags` update / delete by id).
+- **Four assertions per row** (one `it.each` row in `PARITY_ROWS`), in this order:
+  1. Snapshot A and B (`snapshot(client)`: every visible row in `flashcards`, `tags`, `flashcard_tags`, `review_states`, plus the `review_log` count).
+  2. **Parity**: B's outcome on A's id `toEqual` B's outcome on `crypto.randomUUID()`, and both equal the expected literal (`NOT_FOUND` in most rows). Outcomes are normalised by `outcomeOf` to `{ ok, value }` or `{ ok: false, errorClass }`, so the test never hard-codes a SQL error code. Parity is what catches an existence leak (e.g. a different error for "exists but not yours"), which "A unchanged" alone misses.
+  3. **A's and B's snapshots unchanged**.
+  4. **A's control** last: A's own call on the same id succeeds. Without it a mistyped fixture id makes every denial pass vacuously.
+- **A no-op is allowed only where the route documents it**: if the endpoint answers success for an id the caller cannot see (today only tag-link removal, 204), the expected outcome is `{ ok: true, value: undefined }` and the row also asserts A's data is still there. Anywhere else B must get the same error as for a random id.
+- **Never assert only the signed-out user**: anon access is already covered by `check-rls` and revoked `execute`; the risk is a signed-in user with someone else's id.
+- **A new RPC must be `security invoker`**: `tests/db/migration-guard.test.ts` fails if any migration (comments stripped) contains `security definer`. Do not weaken the guard to land a definer function; that function would bypass RLS and this suite would not protect it.
+- **Red check when adding a row**: replace A's fixture id with a random uuid and confirm the control goes red; where practical, drop the visibility check in a scratch local migration and confirm the parity assertion goes red.
+- **Reference tests**: `tests/db/ownership.test.ts` (9 service-layer parity rows, queue by A's tag, raw `tags` update / delete), `tests/db/migration-guard.test.ts` (no `security definer`).
 
 ### 6.5 Per-rollout-phase notes
 
@@ -172,6 +185,12 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Covered (risk #3): the due boundary (±1 minute against the DB clock), order among due cards and ahead of new cards, the general limit with a surplus of eligible cards, an unknown tag → empty list, "Opanowane" undo on a reviewed card (back in general only if its stored `due` has passed; `due` / `reps` unchanged), a real rating through the scheduler leaving the queue and coming back when due, and the raw shape of `review_queue` in `rpc-contract.test.ts`.
 - Pinned current behaviour: the session limit also applies to a tag review (FR-010 names it for general mode only).
 - Left in place: the `check-rls` S-06 steps (overdue before new, mastered / not-yet-due absent from general, tag order, limit 0 / 101 → `22023`, master / un-master of a never-reviewed card) stay in `scripts/check-rls.mjs`; the DB suite covers only the gaps.
+
+**Phase 3 — Ownership by id** (`context/changes/testing-ownership-by-id/`)
+
+- Covered (risk #4): user B on user A's ids through the service layer for read, edit, delete, tag add, tag remove, rate (with and without a state row), "Opanowane" on a never-reviewed card and its undo on a mastered card; each row proves parity with a random uuid, unchanged snapshots of both users and A's own working call. Also: the review queue for A's tag equals the one for a random tag (empty), B's raw `tags` update / delete by A's id touch 0 rows, and a static guard that no migration declares `security definer`.
+- Pinned current behaviour: removing a tag link B cannot see resolves without error (the route answers 204), and A's link stays.
+- Left in place: the `check-rls` cross-user steps (raw select / update / delete, cross-user links, `add_flashcard_tag`, tag-link delete, `record_review` / `set_flashcard_mastered` on a card with a state row, `review_queue` with A's tag, direct `review_states` / `review_log` writes, the anon checks) stay in `scripts/check-rls.mjs`; the DB suite covers the gaps and the service path.
 
 ## 7. What We Deliberately Don't Test
 
