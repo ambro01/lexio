@@ -346,8 +346,8 @@ under the local auth sign-up rate limit (`vitest.db.config.ts`).
 
 #### Automated
 
-- [x] 3.1 `npm run lint` passes
+- [x] 3.1 `npm run lint` passes — 0b4d089
 
 #### Manual
 
-- [x] 3.2 §6.4 reads as a usable recipe without the plan, and §3 row 3 reads `complete`
+- [x] 3.2 §6.4 reads as a usable recipe without the plan, and §3 row 3 reads `complete` — 0b4d089
