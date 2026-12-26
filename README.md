@@ -1,8 +1,17 @@
-# 10x Astro Starter
+# Lexio
 
-![](./public/template.png)
+Lexio is a web app for learning English vocabulary, built for Polish speakers who take English lessons. Instead of copying new words from lesson materials into a notebook, you paste the lesson text or upload the lesson PDF (scanned pages included). AI then proposes flashcards: the word, its Polish translation, additional meanings and an example sentence. You review every proposal and accept, correct or reject it. Accepted cards go into your collection, tagged with the lesson, and you practise them with spaced repetition (FSRS).
 
-A modern, opinionated starter template for building fast, accessible web applications.
+Main features:
+
+- **Generate a lesson** (`/generate`): pasted text or a PDF becomes flashcard proposals. Nothing is saved until you accept the set. Words you rejected earlier as known or too easy are not proposed again.
+- **Add a word** (`/add`): add a single word, with AI filling in the translation and examples.
+- **Collection** (`/collection`): browse, edit, delete and tag flashcards.
+- **Review** (`/review`): spaced-repetition sessions by tag or across the whole collection.
+- **Stats** (`/stats`): the quality rate of AI proposals, overall and for the last 30 days.
+- **Profile** (`/profile`): your CEFR level and the AI model used for generation.
+
+The UI is in Polish. Product requirements live in `context/foundation/prd.md`.
 
 ## Tech Stack
 
@@ -10,7 +19,10 @@ A modern, opinionated starter template for building fast, accessible web applica
 - [React](https://react.dev/) v19 - UI library for interactive components
 - [TypeScript](https://www.typescriptlang.org/) v6 - Type-safe JavaScript
 - [Tailwind CSS](https://tailwindcss.com/) v4 - Utility-first CSS framework
-- [Supabase](https://supabase.com/) - Authentication and backend-as-a-service
+- [Supabase](https://supabase.com/) - Authentication, Postgres database and row-level security
+- [OpenRouter](https://openrouter.ai/) - AI model access for flashcard generation
+- [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) - Spaced-repetition scheduling
+- [pdf.js](https://mozilla.github.io/pdf.js/) - Reading text from lesson PDFs in the browser
 - [Cloudflare Workers](https://workers.cloudflare.com/) - Edge deployment runtime
 
 ## Prerequisites
@@ -23,8 +35,8 @@ A modern, opinionated starter template for building fast, accessible web applica
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/przeprogramowani/10x-astro-starter.git
-cd 10x-astro-starter
+git clone https://github.com/ambro01/lexio.git
+cd lexio
 ```
 
 2. Install dependencies:
@@ -33,7 +45,7 @@ cd 10x-astro-starter
 npm install
 ```
 
-3. Set up Supabase and configure environment variables — see [Supabase Configuration](#supabase-configuration) below.
+3. Set up Supabase and configure environment variables — see [Supabase Configuration](#supabase-configuration) below. AI generation also needs `OPENROUTER_API_KEY` (an [OpenRouter](https://openrouter.ai/) API key) in `.env` and `.dev.vars`.
 
 4. Create a `.dev.vars` file for local Cloudflare dev secrets:
 
@@ -55,6 +67,13 @@ npm run dev
 - `npm run lint` - Run ESLint with type-checked rules
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
+- `npm test` - Run unit tests (Vitest)
+- `npm run test:db` - Run DB integration and contract tests (needs the local Supabase stack)
+- `npm run check:rls` - Check that one user cannot see another user's data (needs the local Supabase stack)
+- `npm run check:ui-literals` - Check that the cleaned-up views use design tokens, not raw colours or sizes
+- `npm run check:client-only` - After a build, check that pdf.js did not end up in the server bundle
+- `npm run db:types` - Regenerate `src/db/database.types.ts` from the local schema
+- `npm run measure:generation` - Measure AI generation time per model on a deployed app
 - `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
 
 ## Project Structure
@@ -66,7 +85,11 @@ npm run dev
 │ ├── pages/ # Astro pages
 │ │ └── api/ # API endpoints
 │ ├── components/ # UI components (Astro & React)
+│ ├── db/ # Supabase types
 │ └── assets/ # Static assets
+├── supabase/ # Supabase config, migrations and email templates
+├── scripts/ # Smoke test and check scripts
+├── context/ # Product docs (PRD, roadmap, test plan) and change history
 ├── public/ # Public assets
 ├── wrangler.jsonc # Cloudflare Workers config
 ```
@@ -158,7 +181,7 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 | `/auth/forgot-password` | Request a password reset email                                               |
 | `/auth/confirm`         | Verifies the emailed reset link, then redirects to `/auth/update-password`   |
 | `/auth/update-password` | Set a new password after following the reset link                            |
-| `/dashboard`            | Example protected page (redirects to `/auth/signin` if unauthenticated)      |
+| `/dashboard`            | Home page after sign-in (redirects to `/auth/signin` if unauthenticated)     |
 | `/generate`             | Nowa lekcja: paste text or PDF (incl. scanned) → review → accept (protected) |
 | `/profile`              | Profil: CEFR level and AI model (protected)                                  |
 | `/add`                  | Dodaj słowo: one word with AI fill (protected)                               |
@@ -188,7 +211,7 @@ npm run build
 npx wrangler deploy
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
+Set `SUPABASE_URL`, `SUPABASE_KEY` and `OPENROUTER_API_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
 
 ## Smoke test
 
@@ -201,14 +224,14 @@ BASE_URL=http://localhost:4321 npm run smoke
 
 It needs a reachable Supabase instance (local or cloud) with email confirmation disabled.
 
-> **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
+> **Note:** this is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. Application behaviour is covered by the unit tests (`npm test`) and the DB integration and contract tests (`npm run test:db`). The testing strategy lives in `context/foundation/test-plan.md`.
 
 ## CI
 
 GitHub Actions runs two jobs on every push and PR to `master`:
 
-- **ci** — lint, `astro check` and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
-- **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
+- **ci** — lint, UI literal check, unit tests, `astro check`, build and the client-only check. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
+- **smoke** — starts a local Supabase via the Supabase CLI, runs the RLS isolation check and the DB integration and contract tests, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
 
 ## License
 
