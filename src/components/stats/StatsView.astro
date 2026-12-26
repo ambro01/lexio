@@ -69,7 +69,7 @@ const periods = [
     <LoadError message="Nie udało się wczytać statystyk." href="/stats" />
   ) : !stats.hasData ? (
     <div class="space-y-4">
-      <p class="text-muted-foreground text-sm">Brak danych.</p>
+      <p class="text-muted-foreground text-sm">Brak danych — statystyki pojawią się po przejrzeniu pierwszej lekcji.</p>
       <a href="/generate" class:list={buttonVariants()}>
         Wygeneruj pierwszą lekcję
       </a>
