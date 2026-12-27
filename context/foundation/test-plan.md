@@ -80,7 +80,7 @@ No dedicated AI-native phase: deterministic integration tests cover all seven ri
 
 | Layer                | Tool                                                      | Version              | Notes                                                                                                                                                                   |
 | -------------------- | --------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| unit                 | Vitest                                                    | ^5.1.0               | 24 files, all under `src/lib/**`; no globals; modules under test must not import `astro:*`                                                                              |
+| unit                 | Vitest                                                    | ^5.1.0               | 27 files, all under `src/lib/**`; no globals; modules under test must not import `astro:*`                                                                              |
 | integration (DB)     | Vitest + local Supabase                                   | Supabase CLI 2.117.0 | `tests/db/` (`npm run test:db`, config `vitest.db.config.ts`); runs in the CI smoke job on a from-zero local Supabase                                                   |
 | isolation check      | `npm run check:rls` script                                | n/a                  | two-user table check; extended by Phase 3                                                                                                                               |
 | smoke                | `npm run smoke` script                                    | n/a                  | auth flow against production preview                                                                                                                                    |
@@ -88,7 +88,7 @@ No dedicated AI-native phase: deterministic integration tests cover all seven ri
 | e2e                  | none                                                      | —                    | not planned; no risk needs the full browser path more cheaply than integration                                                                                          |
 | (optional) AI-native | built-in browser / Claude in Chrome — checked: 2026-12-26 | n/a                  | manual agent-driven smoke of `/generate` and `/review` after a deploy or `db push`. When NOT to use: as a regression gate or for anything a DB/integration test asserts |
 
-Test-base profile: `sparse` — Vitest configured, 24 unit files concentrated in pure helpers; API routes, DB functions and UI islands untested.
+Test-base profile: `sparse` — Vitest configured, 27 unit files concentrated in pure helpers; API routes, DB functions and UI islands untested.
 
 **Stack grounding tools (current session):**
 
@@ -138,7 +138,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 - **Where**: `tests/db/<area>.test.ts` (e.g. `proposal-set.test.ts`). Config `vitest.db.config.ts` (files run sequentially, 30 s timeouts); never picked up by `npm test`.
 - **Run**: `npx supabase start`, then `SUPABASE_URL=<API_URL> SUPABASE_KEY=<ANON_KEY> npm run test:db` with the values from `npx supabase status -o env`. Missing env fails the run (never skips). CI runs it in the `smoke` job on a DB built from zero by the migrations.
-- **Setup**: everything comes from `tests/db/support.ts`. One fresh user per file: `signUpUser("<label>")` in a top-level `beforeAll`; no cleanup (unique e-mails on a throwaway stack). Anon-key clients only, so RLS applies as in the app.
+- **Setup**: everything comes from `tests/db/support.ts`. One fresh user per file, `signUpUser("<label>")` in a top-level `beforeAll`, or one per scenario when each needs its own history (local Auth allows 30 sign-ups per 5 minutes; a full run uses 15); no cleanup (unique e-mails on a throwaway stack). Anon-key clients only, so RLS applies as in the app.
 - **Entry point**: go through the service layer the way the endpoint does. Build the body with `lessonBody(tag, items, model?)`, `proposal(word, overrides?)`, `acceptedItem(original, { final?, inCollection? })`, `rejectedItem(original, decision)`, then `acceptBody(client, body)` (schema → `toAcceptSetItems` → `acceptProposalSet`). Read stats with `getQualityStats(client)`. Read back with `ownCards`, `ownOutcomesByTag`, `ownCardCount`, `ownOutcomeCount`. Call `acceptProposalSet` directly only to send what the schema would reject (see the rollback test).
 - **Oracle**: expectations are literals from the PRD and `docs/reference/contract-surfaces.md`, with the formula written out in a comment on the fixture counts (`// rate = (3 + 1) / (3 + 1 + 2)`). Never compute an expected value with a production helper or constant.
 - **Backdating exception**: `insertBackdatedOutcome(client, row, daysAgo)` is the only direct write to `proposal_outcomes` (rows older than 30 days, or `model = null`). Keep every such insert in that helper; never copy it into `src/`.
@@ -209,7 +209,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 **Phase 4 — Generation guards** (`context/changes/testing-generation-guards/`)
 
 - Covered (risk #7): recorded responses from all three models are read in full; a cut-off, filtered, failed, fenced or wrongly shaped response, or one with only malformed items, is rejected; single malformed items are dropped and counted (`invalid`); the failure bodies carry no proposals; a malformed answer stores nothing.
-- Covered (risk #5): words rejected as known or too easy never return, in any case or spacing, even after a later "Błędne"; "Błędne" words may return; a manual add works and does not lift the skip; a failed lookup keeps every proposal and says so (`knownLookup`).
+- Covered (risk #5): words rejected as known or too easy do not return, also in a different case or spacing and after a later "Błędne" (one exception below); "Błędne" words may return; a manual add works and does not lift the skip; a failed lookup keeps every proposal and says so (`knownLookup`).
 - Fixed on the way: a list of only malformed items was reported as "no words found", and valid JSON with a failed end reason was accepted.
 - Pinned current behaviour: a proposal edited before a known rejection suppresses the word the AI proposed; an unknown or missing end reason is accepted.
 - Found, not fixed: `give up` and `give  up` (two spaces) in one response count as different words; a word with both a double quote and a comma is missed by the known-words lookup (the client library does not escape the quote); inflected forms ("wilting" / "wilt") are not matched.

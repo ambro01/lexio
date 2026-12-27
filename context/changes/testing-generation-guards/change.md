@@ -1,7 +1,7 @@
 ---
 change_id: testing-generation-guards
 title: Prove known-word suppression and clean failure on invalid model output
-status: implemented
+status: impl_reviewed
 created: 2026-12-27
 updated: 2026-12-27
 archived_at: null

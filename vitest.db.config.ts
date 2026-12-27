@@ -13,7 +13,7 @@ export default defineConfig({
     include: ["tests/db/**/*.test.ts"],
     testTimeout: 30_000,
     hookTimeout: 30_000,
-    // One signed-up user per file; sequential files keep the run under the local auth sign-up rate limit.
+    // One signed-up user per file, or per scenario when it needs its own history; sequential files keep the run under the local auth sign-up rate limit.
     fileParallelism: false,
   },
 });

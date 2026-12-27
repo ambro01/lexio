@@ -6,6 +6,7 @@ import { MAX_INPUT_CHARS, MAX_INPUT_WORDS, validateInput } from "@/lib/ai/propos
 import { generateLessonProposals, generationFailure } from "@/lib/services/lesson-proposals.service";
 import { resolveProfileModel } from "@/lib/services/model-resolution";
 import { createClient } from "@/lib/supabase";
+import type { GenerationMeta } from "@/types";
 
 // Hard ceiling well above the 30,000-char input cap: keeps parsing and word counting cheap on the 10 ms CPU budget.
 const MAX_TEXT_CHARS = MAX_INPUT_CHARS * 10;
@@ -101,19 +102,17 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       skippedKnownCount: result.skippedKnown,
       knownLookup: result.knownLookup,
     });
-    return json(200, {
-      proposals: result.proposals,
-      meta: {
-        model: result.model,
-        durationMs: result.durationMs,
-        inputWords: input.words,
-        dropped: result.dropped,
-        invalid: result.invalid,
-        skippedKnown: result.skippedKnown,
-        knownLookup: result.knownLookup,
-        usage: result.usage,
-      },
-    });
+    const meta: GenerationMeta = {
+      model: result.model,
+      durationMs: result.durationMs,
+      inputWords: input.words,
+      dropped: result.dropped,
+      invalid: result.invalid,
+      skippedKnown: result.skippedKnown,
+      knownLookup: result.knownLookup,
+      usage: result.usage,
+    };
+    return json(200, { proposals: result.proposals, meta });
   } catch (error) {
     const failure = generationFailure(error);
     if (!failure) {

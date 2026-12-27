@@ -115,16 +115,19 @@ function endedBadly(payload: Record<string, unknown>): boolean {
   return choice !== null && (FAILED_FINISH_REASONS.has(choice.finish_reason) || isRecord(choice.error));
 }
 
-/** Short diagnostic from an OpenRouter payload for logs: its error message and finish_reason, never the content. */
+/** Short diagnostic from an OpenRouter payload for logs: its error messages and finish_reason, never the content. */
 function describeUpstream(payload: unknown): string {
   if (!isRecord(payload)) {
     return "";
   }
   const parts: string[] = [];
-  if (isRecord(payload.error) && typeof payload.error.message === "string") {
-    parts.push(`error: ${payload.error.message.slice(0, 200)}`);
+  const choice = firstChoice(payload);
+  for (const error of [payload.error, choice?.error]) {
+    if (isRecord(error) && typeof error.message === "string") {
+      parts.push(`error: ${error.message.slice(0, 200)}`);
+    }
   }
-  const finishReason = firstChoice(payload)?.finish_reason;
+  const finishReason = choice?.finish_reason;
   if (typeof finishReason === "string") {
     parts.push(`finish_reason: ${finishReason}`);
   }

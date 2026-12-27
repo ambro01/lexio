@@ -48,6 +48,12 @@ function withItems(change: (items: Item[]) => unknown[]) {
   };
 }
 
+/** Cuts the recorded content in the middle of an item. */
+function cutContent(choice: Choice) {
+  const { content } = choice.message;
+  choice.message.content = content.slice(0, content.indexOf('"translation"', content.length / 2));
+}
+
 function withEndReason(reason: string | undefined) {
   return (choice: Choice) => {
     choice.finish_reason = reason;
@@ -70,12 +76,13 @@ describe("generateProposals on recorded responses", () => {
     {
       name: "content cut in the middle of an item",
       damage: (choice: Choice) => {
-        const { content } = choice.message;
-        choice.message.content = content.slice(0, content.indexOf('"translation"', content.length / 2));
+        cutContent(choice);
         choice.finish_reason = "length";
       },
       error: UpstreamError,
     },
+    // The provider reports a normal end, so only the JSON check can catch it.
+    { name: "cut content that ended with stop", damage: cutContent, error: UpstreamError },
     { name: "valid content that ended with length", damage: withEndReason("length"), error: UpstreamError },
     {
       name: "valid content that ended with content_filter",
@@ -121,9 +128,21 @@ describe("generateProposals on recorded responses", () => {
     await expect(generate(damaged(damage))).rejects.toBeInstanceOf(error);
   });
 
-  it("names the end reason in the error, never the content", async () => {
-    const error: unknown = await generate(damaged(withEndReason("length"))).catch((reason: unknown) => reason);
-    expect(String(error)).toContain("finish_reason: length");
+  // The route logs these messages, so they must say what happened and never hold the content.
+  it.each([
+    { name: "a failed end reason", damage: withEndReason("length"), expected: "finish_reason: length" },
+    { name: "cut content", damage: cutContent, expected: "finish_reason: stop" },
+    {
+      name: "a choice-level error",
+      damage: (choice: Choice) => {
+        choice.error = { code: 502, message: "Provider disconnected" };
+      },
+      expected: "error: Provider disconnected",
+    },
+  ])("describes $name in the error without the content", async ({ damage, expected }) => {
+    const error: unknown = await generate(damaged(damage)).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(UpstreamError);
+    expect(String(error)).toContain(expected);
     expect(String(error)).not.toContain("give up");
   });
 

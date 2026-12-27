@@ -96,11 +96,9 @@ describe("generateProposals", () => {
 
   it("includes finish_reason when truncated content is not JSON", async () => {
     const { fetchImpl } = stubFetch(() =>
-      Promise.resolve(
-        Response.json({ choices: [{ message: { content: '{"proposals": [' }, finish_reason: "length" }] }),
-      ),
+      Promise.resolve(Response.json({ choices: [{ message: { content: '{"proposals": [' }, finish_reason: "stop" }] })),
     );
-    await expect(generateProposals({ ...baseOpts, fetchImpl })).rejects.toThrow("finish_reason: length");
+    await expect(generateProposals({ ...baseOpts, fetchImpl })).rejects.toThrow("not JSON (finish_reason: stop)");
   });
 
   it("includes the OpenRouter error message for a non-2xx response", async () => {

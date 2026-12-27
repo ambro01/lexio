@@ -27,7 +27,7 @@ import {
   type ReviewDraft,
 } from "@/lib/review-draft";
 import { canRetry, cn, isRecord, nextTabIndex } from "@/lib/utils";
-import type { AcceptSetResult, CefrLevel, ReviewProposal } from "@/types";
+import type { AcceptSetResult, CefrLevel, GenerationMeta, ReviewProposal } from "@/types";
 
 interface Props {
   userId: string;
@@ -59,7 +59,7 @@ interface RequestError {
 interface GenerationResponse {
   proposals: ReviewProposal[];
   /** The optional fields feed `generationNotices`; an older server may not send them. */
-  meta: { model: string; skippedKnown?: number; invalid?: number; knownLookup?: string };
+  meta: Pick<GenerationMeta, "model"> & Partial<Pick<GenerationMeta, "skippedKnown" | "invalid" | "knownLookup">>;
 }
 
 function isGenerationResponse(body: unknown): body is GenerationResponse {
@@ -516,7 +516,10 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
       </div>
 
       {emptyNotices.length > 0 && (
-        <div className="border-border bg-muted text-muted-foreground space-y-1 rounded-lg border px-3 py-2 text-sm">
+        <div
+          className="border-border bg-muted text-muted-foreground space-y-1 rounded-lg border px-3 py-2 text-sm"
+          role="status"
+        >
           {emptyNotices.map((line) => (
             <p key={line} className="flex items-center gap-2">
               <Info className="size-4 shrink-0" />

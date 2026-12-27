@@ -1,5 +1,5 @@
 // Shared setup for the DB integration + contract suite (`npm run test:db`): env, clients, users and request
-// builders. Follows scripts/check-rls.mjs: anon-key clients, one signed-up user per test file, no cleanup (each run
+// builders. Follows scripts/check-rls.mjs: anon-key clients, one signed-up user per test file or scenario, no cleanup (each run
 // uses unique e-mails on a throwaway local stack).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/db/database.types";

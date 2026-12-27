@@ -2,6 +2,8 @@
 // Type-only imports keep this module loadable by plain Node scripts.
 import type { AiModelId } from "@/lib/ai/models";
 import type { CefrLevel, Proposal } from "@/lib/ai/proposals";
+import type { GenerationUsage } from "@/lib/services/ai-generation.service";
+import type { Lookup } from "@/lib/services/model-resolution";
 
 export type { AiModelId, CefrLevel, Proposal };
 
@@ -57,6 +59,21 @@ export type ProposalContent = Pick<Proposal, "word" | "translation" | "additiona
 
 /** A proposal as shown in review: `inCollection` marks a word the user already has. */
 export type ReviewProposal = Proposal & { inCollection: boolean };
+
+/** `meta` of a `POST /api/ai/proposals` response. The UI reads it as partial: an older server may omit fields. */
+export interface GenerationMeta {
+  model: string;
+  durationMs: number;
+  inputWords: number;
+  /** Every item removed from the model's list. */
+  dropped: number;
+  /** Only the malformed items among `dropped`. */
+  invalid: number;
+  /** Proposals dropped as known words. */
+  skippedKnown: number;
+  knownLookup: Lookup;
+  usage: GenerationUsage;
+}
 
 /** One item of an accepted set as stored by `accept_proposal_set`: final content plus its classified outcome. */
 export type AcceptSetItem = ProposalContent & { cefr: CefrLevel | null; outcome: ProposalOutcome };
