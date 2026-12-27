@@ -413,9 +413,9 @@ No database change. The new `meta` fields are optional in the UI, so an open tab
 
 #### Automated
 
-- [x] 5.1 Formatting passes on the changed documents: `npx prettier --check` with their paths
-- [x] 5.2 No "TBD — see §3 Phase 4" text remains in the test plan
+- [x] 5.1 Formatting passes on the changed documents: `npx prettier --check` with their paths — 81c5084
+- [x] 5.2 No "TBD — see §3 Phase 4" text remains in the test plan — 81c5084
 
 #### Manual
 
-- [x] 5.3 The user confirms the wording of the FR-015 note
+- [x] 5.3 The user confirms the wording of the FR-015 note — 81c5084
