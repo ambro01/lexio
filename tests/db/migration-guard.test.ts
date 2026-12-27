@@ -1,6 +1,6 @@
 // Structural guard (test plan risk #4): no migration may declare or alter a function to `security definer`. Every RPC
 // runs as the caller so RLS applies inside it; that is what keeps one user's ids useless to another
-// (context/changes/testing-ownership-by-id/research.md). A definer function would bypass RLS and make the two-user
+// (context/archive/2026-12-26-testing-ownership-by-id/research.md). A definer function would bypass RLS and make the two-user
 // ownership suite irrelevant for it. Static scan of the migration files: needs no database, so it does not import
 // ./support (which requires SUPABASE_URL / SUPABASE_KEY).
 import { readdirSync, readFileSync } from "node:fs";

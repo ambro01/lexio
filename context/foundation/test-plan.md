@@ -67,12 +67,12 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status   | Change folder                                         |
-| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | -------- | ----------------------------------------------------- |
-| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/archive/2026-12-26-testing-sql-data-contract/ |
-| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete | context/changes/testing-review-queue-scheduling/      |
-| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/changes/testing-ownership-by-id/              |
-| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/archive/2026-12-27-testing-generation-guards/ |
+| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status   | Change folder                                               |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | -------- | ----------------------------------------------------------- |
+| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/archive/2026-12-26-testing-sql-data-contract/       |
+| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete | context/archive/2026-12-26-testing-review-queue-scheduling/ |
+| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/archive/2026-12-26-testing-ownership-by-id/         |
+| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/archive/2026-12-27-testing-generation-guards/       |
 
 No dedicated AI-native phase: deterministic integration tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
 
@@ -194,13 +194,13 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Pinned current behaviour: a word repeated in one set merges into the first card but writes two outcome rows, so it counts twice in the rate; an accepted `inCollection` item is always `accepted_unchanged`.
 - Observation (not fixed): the `proposal_outcomes` insert-own policy lets a signed-in user insert their own outcome rows directly, including backdated ones; the suite relies on this for `insertBackdatedOutcome`.
 
-**Phase 2 — Review queue and scheduling** (`context/changes/testing-review-queue-scheduling/`)
+**Phase 2 — Review queue and scheduling** (`context/archive/2026-12-26-testing-review-queue-scheduling/`)
 
 - Covered (risk #3): the due boundary (±1 minute against the DB clock), order among due cards and ahead of new cards, the general limit with a surplus of eligible cards, an unknown tag → empty list, "Opanowane" undo on a reviewed card (back in general only if its stored `due` has passed; `due` / `reps` unchanged), a real rating through the scheduler leaving the queue and coming back when due, and the raw shape of `review_queue` in `rpc-contract.test.ts`.
 - Pinned current behaviour: the session limit also applies to a tag review (FR-010 names it for general mode only).
 - Left in place: the `check-rls` S-06 steps (overdue before new, mastered / not-yet-due absent from general, tag order, limit 0 / 101 → `22023`, master / un-master of a never-reviewed card) stay in `scripts/check-rls.mjs`; the DB suite covers only the gaps.
 
-**Phase 3 — Ownership by id** (`context/changes/testing-ownership-by-id/`)
+**Phase 3 — Ownership by id** (`context/archive/2026-12-26-testing-ownership-by-id/`)
 
 - Covered (risk #4): user B on user A's ids through the service layer for read, edit, delete, tag add, tag remove, rate (with and without a state row), "Opanowane" on a never-reviewed card and its undo on a mastered card; each row proves parity with a random uuid, unchanged snapshots of both users and A's own working call. Also: the review queue for A's tag equals the one for a random tag (empty), B's raw `tags` update / delete by A's id touch 0 rows, and a static guard that no migration declares `security definer`.
 - Pinned current behaviour: removing a tag link B cannot see resolves without error (the route answers 204), and A's link stays.

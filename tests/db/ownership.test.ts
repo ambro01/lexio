@@ -4,7 +4,7 @@
 // random uuid that no one owns (B cannot even tell the card exists), and neither A's nor B's rows change. A's own
 // call on the same id then succeeds, so the denial is about ownership, not a broken fixture.
 // Catches a dropped visibility check, a `security definer` rewrite, a policy loosened to `true`, or a route-side
-// switch to an admin client that the service would carry (context/changes/testing-ownership-by-id/research.md).
+// switch to an admin client that the service would carry (context/archive/2026-12-26-testing-ownership-by-id/research.md).
 // Expected outcomes are literals from the plan table, never values computed with production helpers.
 import { beforeAll, describe, expect, it } from "vitest";
 import {
