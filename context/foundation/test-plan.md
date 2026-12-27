@@ -69,7 +69,7 @@ orchestrator updates Status as artifacts appear on disk.
 
 | #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status   | Change folder                                         |
 | --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | -------- | ----------------------------------------------------- |
-| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/changes/testing-sql-data-contract/            |
+| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/archive/2026-12-26-testing-sql-data-contract/ |
 | 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete | context/changes/testing-review-queue-scheduling/      |
 | 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/changes/testing-ownership-by-id/              |
 | 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/archive/2026-12-27-testing-generation-guards/ |
@@ -188,7 +188,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 (Appended by each phase on completion.)
 
-**Phase 1 — SQL data contract** (`context/changes/testing-sql-data-contract/`)
+**Phase 1 — SQL data contract** (`context/archive/2026-12-26-testing-sql-data-contract/`)
 
 - Covered: set acceptance through schema → `toAcceptSetItems` → `accept_proposal_set` (cards, tags, one outcome row per proposal, rollback on an unknown outcome), the quality rate from `proposal_outcome_stats` vs the PRD formula (lesson / manual split, 30-day window, per model, word selection), and the raw shapes of both RPCs (risks #1, #2, #6).
 - Pinned current behaviour: a word repeated in one set merges into the first card but writes two outcome rows, so it counts twice in the rate; an accepted `inCollection` item is always `accepted_unchanged`.
