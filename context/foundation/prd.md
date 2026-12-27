@@ -1,9 +1,9 @@
 ---
 project: "Lexio"
-version: 5
+version: 6
 status: draft
 created: 2026-10-28
-updated: 2026-11-13
+updated: 2026-12-27
 context_type: greenfield
 product_type: web-app
 target_scale:
@@ -91,6 +91,7 @@ Insight: general-purpose flashcard apps are too universal for this case. This pr
   > Socrates: Counter-argument considered: "the same word may appear in two lessons — duplicate or extra tag?" Resolution: a word occurs only once and can carry many tags.
 - FR-015: A word the user has ever rejected as "Znam / nieprzydatne" or "Za łatwe" is never proposed again in later generations (from PDF or pasted text). Words rejected as "Błędne" may be proposed again. Adding such a word manually (FR-006) is still allowed. Priority: must-have
   > Decision 2026-11-03: added so that proposal quality improves over time — the app learns which words the user already knows. No undo in the MVP; manual entry is the workaround for a word rejected by mistake.
+  > Decision 2026-12-27 (while planning the generation guards): if the rejected words cannot be checked, the proposals are still shown, with a notice that the list may contain words rejected earlier. A generation that has already been paid for is not thrown away because of a failed check.
 
 ### Manual flashcards
 
@@ -129,6 +130,8 @@ Insight: general-purpose flashcard apps are too universal for this case. This pr
 - An uploaded PDF is not retained after the proposals are generated; only the flashcards remain.
 - A scanned page that cannot be read is skipped and named to the user; when no page of a scan can be read, no proposals are generated and the user sees a clear message.
   > Decision 2026-11-13 (while planning scanned PDF generation): one unreadable page should not block the whole lesson.
+- An unusable AI response (cut off, filtered, failed or wrongly shaped) gives a clear message and no proposals. Single malformed proposals are skipped, and the user sees how many.
+  > Decision 2026-12-27 (while planning the generation guards): a mostly good response is kept, but the user is told that the list is incomplete.
 - Review is comfortable in the latest two major versions of the mainstream mobile browsers.
 - A user never sees another user's flashcards, tags or statistics.
 

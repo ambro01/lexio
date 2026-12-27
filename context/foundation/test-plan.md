@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-26
+> Last updated: 2026-12-27
 
 ## 1. Strategy
 
@@ -67,12 +67,12 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status        | Change folder                                    |
-| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | ------------- | ------------------------------------------------ |
-| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete      | context/changes/testing-sql-data-contract/       |
-| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete      | context/changes/testing-review-queue-scheduling/ |
-| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete      | context/changes/testing-ownership-by-id/         |
-| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | change opened | context/changes/testing-generation-guards/       |
+| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status   | Change folder                                    |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | -------- | ------------------------------------------------ |
+| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/changes/testing-sql-data-contract/       |
+| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete | context/changes/testing-review-queue-scheduling/ |
+| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/changes/testing-ownership-by-id/         |
+| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/changes/testing-generation-guards/       |
 
 No dedicated AI-native phase: deterministic integration tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
 
@@ -84,7 +84,7 @@ No dedicated AI-native phase: deterministic integration tests cover all seven ri
 | integration (DB)     | Vitest + local Supabase                                   | Supabase CLI 2.117.0 | `tests/db/` (`npm run test:db`, config `vitest.db.config.ts`); runs in the CI smoke job on a from-zero local Supabase                                                   |
 | isolation check      | `npm run check:rls` script                                | n/a                  | two-user table check; extended by Phase 3                                                                                                                               |
 | smoke                | `npm run smoke` script                                    | n/a                  | auth flow against production preview                                                                                                                                    |
-| API mocking          | none                                                      | —                    | model responses as recorded fixtures — see Phase 4                                                                                                                      |
+| API mocking          | none                                                      | —                    | no library: only `fetch` is replaced (`fetchImpl`), answering with OpenRouter responses recorded by `npm run record:responses` — see §6.1                               |
 | e2e                  | none                                                      | —                    | not planned; no risk needs the full browser path more cheaply than integration                                                                                          |
 | (optional) AI-native | built-in browser / Claude in Chrome — checked: 2026-12-26 | n/a                  | manual agent-driven smoke of `/generate` and `/review` after a deploy or `db push`. When NOT to use: as a regression gate or for anything a DB/integration test asserts |
 
@@ -118,7 +118,21 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.1 Adding a unit test
 
-- TBD — see §3 Phase 4 for the recorded-model-response / known-word suppression pattern. Existing unit tests live next to the module as `*.test.ts` and run with `npm test`.
+- **Where and run**: next to the module as `*.test.ts`, run with `npm test` (no network, no key). Modules under test must not import `astro:*`; logic that sits in a route moves into a service first, as `generateLessonProposals` did.
+
+**Recorded model responses** (anything that reads an AI answer):
+
+- **Recordings**: `tests/fixtures/openrouter/<model id with "/" as "__">.json`, one full response body per model in `AI_MODELS`. Refresh them with `npm run record:responses` after changing the models, the prompt or the schema. It makes one small paid call per model and needs `OPENROUTER_API_KEY`. Never edit a recording by hand.
+- **Entry point**: the real service function (`generateProposals`, `fillWord`, `transcribePage`) with a `fetchImpl` that returns the recording. Never mock the parser or the validation.
+- **Bad responses**: damage a recording in test code (`damaged`, `withItems`, `withEndReason`), one `it.each` row per failure, and assert the named error class. A valid body with a failed end reason (`length`, `content_filter`, `error`) is its own case: the JSON alone looks fine.
+- **Oracle**: counts and words are literals read from the recording by a person. After a refresh, read the new files and update the literals; never compute them with `parseProposals`.
+- **Break-check**: undo the guard, see a test go red, restore it.
+- **Reference tests**: `src/lib/services/ai-generation.contract.test.ts` (recordings), `src/lib/services/lesson-proposals.service.test.ts` (stub client for lookups that fail).
+
+**Known-word suppression**:
+
+- The filter rule and the notices are unit tests (`known-words.test.ts`, `generation-notices.test.ts`). A failed or missing lookup uses a stub client, because a real database cannot easily fail on demand.
+- That stored rejections are really read back is a DB test: `tests/db/known-words.test.ts` rejects words with `acceptBody`, then calls `generateLessonProposals` with the real client and a stubbed `fetch` (setup as in §6.2, one user per scenario). Write the expected words out; never build them with `toKey` or `dropKnownWords`.
 
 ### 6.2 Adding a DB integration test
 
@@ -191,6 +205,14 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Covered (risk #4): user B on user A's ids through the service layer for read, edit, delete, tag add, tag remove, rate (with and without a state row), "Opanowane" on a never-reviewed card and its undo on a mastered card; each row proves parity with a random uuid, unchanged snapshots of both users and A's own working call. Also: the review queue for A's tag equals the one for a random tag (empty), B's raw `tags` update / delete by A's id touch 0 rows, and a static guard that no migration declares `security definer`.
 - Pinned current behaviour: removing a tag link B cannot see resolves without error (the route answers 204), and A's link stays.
 - Left in place: the `check-rls` cross-user steps (raw select / update / delete, cross-user links, `add_flashcard_tag`, tag-link delete, `record_review` / `set_flashcard_mastered` on a card with a state row, `review_queue` with A's tag, direct `review_states` / `review_log` writes, the anon checks) stay in `scripts/check-rls.mjs`; the DB suite covers the gaps and the service path.
+
+**Phase 4 — Generation guards** (`context/changes/testing-generation-guards/`)
+
+- Covered (risk #7): recorded responses from all three models are read in full; a cut-off, filtered, failed, fenced or wrongly shaped response, or one with only malformed items, is rejected; single malformed items are dropped and counted (`invalid`); the failure bodies carry no proposals; a malformed answer stores nothing.
+- Covered (risk #5): words rejected as known or too easy never return, in any case or spacing, even after a later "Błędne"; "Błędne" words may return; a manual add works and does not lift the skip; a failed lookup keeps every proposal and says so (`knownLookup`).
+- Fixed on the way: a list of only malformed items was reported as "no words found", and valid JSON with a failed end reason was accepted.
+- Pinned current behaviour: a proposal edited before a known rejection suppresses the word the AI proposed; an unknown or missing end reason is accepted.
+- Found, not fixed: `give up` and `give  up` (two spaces) in one response count as different words; a word with both a double quote and a comma is missed by the known-words lookup (the client library does not escape the quote); inflected forms ("wilting" / "wilt") are not matched.
 
 ## 7. What We Deliberately Don't Test
 

@@ -74,6 +74,7 @@ npm run dev
 - `npm run check:client-only` - After a build, check that pdf.js did not end up in the server bundle
 - `npm run db:types` - Regenerate `src/db/database.types.ts` from the local schema
 - `npm run measure:generation` - Measure AI generation time per model on a deployed app
+- `npm run record:responses` - Record one real AI response per model for the contract tests (paid calls, needs `OPENROUTER_API_KEY`)
 - `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
 
 ## Project Structure
@@ -191,7 +192,7 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 Password reset emails sent by the local stack show up in Mailpit at `http://localhost:54324` (template: `supabase/templates/recovery.html`). Production needs custom SMTP and the same email template in the Supabase dashboard — see `context/deployment/deploy-plan.md`.
 
-On `/generate`, words you rejected earlier as known or too easy are not proposed again; the review shows how many were skipped.
+On `/generate`, words you rejected earlier as known or too easy are not proposed again; the review shows how many were skipped, and says so when those words could not be checked.
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
 

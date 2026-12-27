@@ -405,17 +405,17 @@ No database change. The new `meta` fields are optional in the UI, so an open tab
 
 #### Automated
 
-- [x] 4.1 DB suite passes on the local stack: `npm run test:db`
-- [x] 4.2 Unit tests, lint and type check still pass: `npm test`, `npm run lint` and `npx astro check`
-- [x] 4.3 Break-check: removing `rejected_too_easy` from the lookup turns a test red, and adding `rejected_wrong` turns a test red
+- [x] 4.1 DB suite passes on the local stack: `npm run test:db` — 24e5c44
+- [x] 4.2 Unit tests, lint and type check still pass: `npm test`, `npm run lint` and `npx astro check` — 24e5c44
+- [x] 4.3 Break-check: removing `rejected_too_easy` from the lookup turns a test red, and adding `rejected_wrong` turns a test red — 24e5c44
 
 ### Phase 5: Docs
 
 #### Automated
 
-- [ ] 5.1 Formatting passes on the changed documents: `npx prettier --check` with their paths
-- [ ] 5.2 No "TBD — see §3 Phase 4" text remains in the test plan
+- [x] 5.1 Formatting passes on the changed documents: `npx prettier --check` with their paths
+- [x] 5.2 No "TBD — see §3 Phase 4" text remains in the test plan
 
 #### Manual
 
-- [ ] 5.3 The user confirms the wording of the FR-015 note
+- [x] 5.3 The user confirms the wording of the FR-015 note
