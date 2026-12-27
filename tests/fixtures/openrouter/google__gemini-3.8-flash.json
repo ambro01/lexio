@@ -1,0 +1,60 @@
+{
+  "id": "gen-1798363351-vPfP8WnIZKepnJ82nt0D",
+  "object": "chat.completion",
+  "created": 1798363351,
+  "model": "google/gemini-3.8-flash",
+  "provider": "Google",
+  "system_fingerprint": null,
+  "service_tier": "provisioned",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"proposals\": [\n    {\n      \"word\": \"give up\",\n      \"translation\": \"rzucić, zrezygnować z\",\n      \"additionalMeanings\": [\"poddać się\", \"porzucić (np. nadzieję)\", \"oddać\"],\n      \"exampleSentence\": \"He decided to give up smoking for his health.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"set up\",\n      \"translation\": \"założyć, otworzyć (np. firmę)\",\n      \"additionalMeanings\": [\"skonfigurować\", \"rozstawić\", \"wrobić kogoś\"],\n      \"exampleSentence\": \"She plans to set up her own catering business.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"go wrong\",\n      \"translation\": \"pójść nie tak, nie powieść się\",\n      \"additionalMeanings\": [\"popsuć się\", \"popełnić błąd\"],\n      \"exampleSentence\": \"Everything started to go wrong after we lost the map.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"break down\",\n      \"translation\": \"zepsuć się\",\n      \"additionalMeanings\": [\"załamać się nerwowo\", \"rozbić na części\"],\n      \"exampleSentence\": \"My car broke down on the motorway this morning.\",\n      \"cefr\": \"A2\"\n    },\n    {\n      \"word\": \"put up\",\n      \"translation\": \"podnieść (np. ceny, czynsz)\",\n      \"additionalMeanings\": [\"przenocować kogoś\", \"powiesić (np. obraz)\", \"postawić (np. namiot)\"],\n      \"exampleSentence\": \"The company decided to put up prices due to inflation.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"run out of\",\n      \"translation\": \"wyczerpać, skończyć się (o zasobach)\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"We ran out of milk, so I need to go to the shop.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"call off\",\n      \"translation\": \"odwołać\",\n      \"additionalMeanings\": [\"odwołać psa (kazać mu odejść)\"],\n      \"exampleSentence\": \"They had to call off the football match because of rain.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"back down\",\n      \"translation\": \"wycofać się, ustąpić\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"Neither side was willing to back down in the argument.\",\n      \"cefr\": \"B2\"\n    },\n    {\n      \"word\": \"come up with\",\n      \"translation\": \"wpaść na (pomysł), wymyślić\",\n      \"additionalMeanings\": [\"znaleźć (np. pieniądze)\"],\n      \"exampleSentence\": \"Can you come up with a better solution?\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"hand out\",\n      \"translation\": \"rozdawać\",\n      \"additionalMeanings\": [\"wymierzać (np. kary)\"],\n      \"exampleSentence\": \"Volunteers handed out leaflets to passers-by.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"commuter\",\n      \"translation\": \"osoba dojeżdżająca do pracy\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"Thousands of commuters travel into London by train every day.\",\n      \"cefr\": \"B2\"\n    },\n    {\n      \"word\": \"reluctant\",\n      \"translation\": \"niechętny, oporny\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"He was reluctant to talk about his private life.\",\n      \"cefr\": \"B2\"\n    },\n    {\n      \"word\": \"underestimate\",\n      \"translation\": \"niedoszacować, nie docenić\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"Never underestimate the importance of a good night's sleep.\",\n      \"cefr\": \"B2\"\n    },\n    {\n      \"word\": \"exhausting\",\n      \"translation\": \"wyczerpujący\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"Looking after three toddlers is utterly exhausting.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"look forward to\",\n      \"translation\": \"nie móc się doczekać, cieszyć się na\",\n      \"additionalMeanings\": [],\n      \"exampleSentence\": \"I really look forward to seeing you next weekend.\",\n      \"cefr\": \"B1\"\n    },\n    {\n      \"word\": \"priceless\",\n      \"translation\": \"bezcenny\",\n      \"additionalMeanings\": [\"przekomiczny\", \"zabawny\"],\n      \"exampleSentence\": \"Her smile when she opened the gift was priceless.\",\n      \"cefr\": \"B2\"\n    },\n    {\n      \"word\": \"pay off\",\n      \"translation\": \"opłacić się, przynieść efekty\",\n      \"additionalMeanings\": [\"spłacić (np. dług)\", \"przekupić\", \"odprawić (pracownika)\"],\n      \"exampleSentence\": \"All those hours of practice finally paid off.\",\n      \"cefr\": \"B2\"\n    }\n  ]\n}",
+        "refusal": null,
+        "reasoning": "**Extracting Key Learning Points**\n\nI'm currently focused on identifying and categorizing valuable vocabulary and phrasal verbs from the lesson material, specifically for Polish adult learners. My goal is to create a structured list that includes translations, additional meanings, and example sentences to facilitate their learning process.\n\n**Compiling Lexical Resources**\n\nI'm refining the extracted vocabulary, focusing on ensuring each entry adheres to the specified schema. This involves verifying translations, populating additional meanings, and crafting concise English examples relevant to the identified Polish learners. The CEFR level estimation is also a current priority.\n\n",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "**Extracting Key Learning Points**\n\nI'm currently focused on identifying and categorizing valuable vocabulary and phrasal verbs from the lesson material, specifically for Polish adult learners. My goal is to create a structured list that includes translations, additional meanings, and example sentences to facilitate their learning process.\n\n**Compiling Lexical Resources**\n\nI'm refining the extracted vocabulary, focusing on ensuring each entry adheres to the specified schema. This involves verifying translations, populating additional meanings, and crafting concise English examples relevant to the identified Polish learners. The CEFR level estimation is also a current priority.\n\n",
+            "format": "google-gemini-v1",
+            "index": 0
+          },
+          {
+            "type": "reasoning.encrypted",
+            "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjgtZmxhc2gtMjAyNjA5MDJ8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+            "format": "google-gemini-v1",
+            "index": 1
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 635,
+    "completion_tokens": 1720,
+    "total_tokens": 2355,
+    "cost": 0.00692625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.00692625,
+      "upstream_inference_prompt_cost": 0.00047625,
+      "upstream_inference_completions_cost": 0.00645
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 416,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

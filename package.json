@@ -17,7 +17,8 @@
     "check:client-only": "node scripts/check-client-only.mjs",
     "check:ui-literals": "node scripts/check-ui-literals.mjs",
     "db:types": "supabase gen types typescript --local > src/db/database.types.ts",
-    "measure:generation": "node scripts/measure-generation.mjs"
+    "measure:generation": "node scripts/measure-generation.mjs",
+    "record:responses": "node scripts/record-model-responses.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

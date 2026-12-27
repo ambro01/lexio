@@ -1,0 +1,46 @@
+{
+  "id": "gen-1798363351-AHDni7UtuHks61xKOyJR",
+  "object": "chat.completion",
+  "created": 1798363351,
+  "model": "anthropic/claude-haiku-5.5",
+  "provider": "Google",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "{\"proposals\":[{\"word\":\"give up\",\"translation\":\"rezygnować\",\"additionalMeanings\":[\"porzucić\",\"poddać się\"],\"exampleSentence\":\"She decided to give up smoking last year.\",\"cefr\":\"A2\"},{\"word\":\"set up\",\"translation\":\"założyć\",\"additionalMeanings\":[\"ustawić\",\"przygotować\"],\"exampleSentence\":\"They set up a new company in Berlin.\",\"cefr\":\"B1\"},{\"word\":\"go wrong\",\"translation\":\"iść źle\",\"additionalMeanings\":[\"popsuć się\",\"nie udać się\"],\"exampleSentence\":\"Our plans went wrong when it started to rain.\",\"cefr\":\"A2\"},{\"word\":\"break down\",\"translation\":\"popsuć się\",\"additionalMeanings\":[\"załamać się\",\"rozpadać się\",\"rozłożyć na części\"],\"exampleSentence\":\"My car broke down on the motorway.\",\"cefr\":\"B1\"},{\"word\":\"put up\",\"translation\":\"podnosić (cenę)\",\"additionalMeanings\":[\"wywiesić\",\"podnieść\",\"zbudować\",\"nocować\"],\"exampleSentence\":\"The shop put up its prices before Christmas.\",\"cefr\":\"B2\"},{\"word\":\"run out of\",\"translation\":\"kończyć się, wyczerpać się\",\"additionalMeanings\":[\"skończyć zapasy\"],\"exampleSentence\":\"We ran out of milk, so I bought some more.\",\"cefr\":\"A2\"},{\"word\":\"savings\",\"translation\":\"oszczędności\",\"additionalMeanings\":[],\"exampleSentence\":\"She keeps her savings in the bank.\",\"cefr\":\"B1\"},{\"word\":\"call off\",\"translation\":\"odwołać\",\"additionalMeanings\":[\"zakończyć\"],\"exampleSentence\":\"The match was called off because of the storm.\",\"cefr\":\"B2\"},{\"word\":\"refuse\",\"translation\":\"odmówić\",\"additionalMeanings\":[\"nie chcieć\"],\"exampleSentence\":\"He refused to answer my question.\",\"cefr\":\"B1\"},{\"word\":\"back down\",\"translation\":\"ustąpić, wycofać się\",\"additionalMeanings\":[\"zrezygnować ze stanowiska\"],\"exampleSentence\":\"The manager backed down after the workers protested.\",\"cefr\":\"B2\"},{\"word\":\"come up with\",\"translation\":\"wymyślić\",\"additionalMeanings\":[\"wpaść na pomysł\"],\"exampleSentence\":\"She came up with a great idea for the project.\",\"cefr\":\"B1\"},{\"word\":\"clever\",\"translation\":\"sprytny\",\"additionalMeanings\":[\"mądry\",\"zdolny\"],\"exampleSentence\":\"That was a clever way to solve the problem.\",\"cefr\":\"A2\"},{\"word\":\"hand out\",\"translation\":\"rozdawać\",\"additionalMeanings\":[\"wydawać\"],\"exampleSentence\":\"The teacher handed out the test papers.\",\"cefr\":\"B1\"},{\"word\":\"sample\",\"translation\":\"próbka\",\"additionalMeanings\":[\"przykład\",\"wzór\"],\"exampleSentence\":\"The shop gave us a free sample of cheese.\",\"cefr\":\"B1\"},{\"word\":\"commuter\",\"translation\":\"osoba dojeżdżająca do pracy\",\"additionalMeanings\":[],\"exampleSentence\":\"Commuters often wait for the train at this station.\",\"cefr\":\"B2\"},{\"word\":\"reluctant\",\"translation\":\"niechętny\",\"additionalMeanings\":[],\"exampleSentence\":\"He was reluctant to admit his mistake.\",\"cefr\":\"B2\"},{\"word\":\"spread\",\"translation\":\"rozprzestrzeniać się\",\"additionalMeanings\":[\"rozłożyć\",\"rozpościerać\",\"rozprzestrzenianie\"],\"exampleSentence\":\"The news spread quickly across the town.\",\"cefr\":\"B1\"},{\"word\":\"queue\",\"translation\":\"kolejka\",\"additionalMeanings\":[\"stać w kolejce\"],\"exampleSentence\":\"There was a long queue at the bus stop.\",\"cefr\":\"A2\"},{\"word\":\"pavement\",\"translation\":\"chodnik\",\"additionalMeanings\":[],\"exampleSentence\":\"He walked along the pavement to the shop.\",\"cefr\":\"A2\"},{\"word\":\"underestimate\",\"translation\":\"nie docenić\",\"additionalMeanings\":[\"zaniżać\"],\"exampleSentence\":\"Never underestimate the power of good sleep.\",\"cefr\":\"B2\"},{\"word\":\"exhausting\",\"translation\":\"wyczerpujący\",\"additionalMeanings\":[\"męczący\"],\"exampleSentence\":\"The hike was exhausting after a long week.\",\"cefr\":\"B1\"},{\"word\":\"admit\",\"translation\":\"przyznać się\",\"additionalMeanings\":[\"wpuścić\",\"dopuścić\"],\"exampleSentence\":\"She admitted that she had forgotten the keys.\",\"cefr\":\"B1\"},{\"word\":\"look forward to\",\"translation\":\"czekać z niecierpliwością\",\"additionalMeanings\":[],\"exampleSentence\":\"I look forward to meeting you next week.\",\"cefr\":\"A2\"},{\"word\":\"priceless\",\"translation\":\"bezcenny\",\"additionalMeanings\":[],\"exampleSentence\":\"Her advice was priceless when I started my job.\",\"cefr\":\"B2\"},{\"word\":\"risk\",\"translation\":\"ryzyko\",\"additionalMeanings\":[\"ryzykować\"],\"exampleSentence\":\"Taking a risk can lead to great rewards.\",\"cefr\":\"B1\"},{\"word\":\"pay off\",\"translation\":\"opłacić się\",\"additionalMeanings\":[\"spłacić\"],\"exampleSentence\":\"Her hard work finally paid off when she passed the exam.\",\"cefr\":\"B2\"}]}",
+        "refusal": null,
+        "reasoning": null
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1012,
+    "completion_tokens": 1831,
+    "total_tokens": 2843,
+    "cost": 0.0010167,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0010167,
+      "upstream_inference_prompt_cost": 0.0001012,
+      "upstream_inference_completions_cost": 0.0009155
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
