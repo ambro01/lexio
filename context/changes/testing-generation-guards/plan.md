@@ -391,23 +391,23 @@ No database change. The new `meta` fields are optional in the UI, so an open tab
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: `npm test`
-- [x] 3.2 Lint, UI literal check and type check pass: `npm run lint`, `npm run check:ui-literals` and `npx astro check`
-- [x] 3.3 Build passes: `npm run build && npm run check:client-only`
-- [x] 3.4 Break-check: swallowing the lookup failure as `"ok"` turns a service test red
+- [x] 3.1 Unit tests pass: `npm test` — f596845
+- [x] 3.2 Lint, UI literal check and type check pass: `npm run lint`, `npm run check:ui-literals` and `npx astro check` — f596845
+- [x] 3.3 Build passes: `npm run build && npm run check:client-only` — f596845
+- [x] 3.4 Break-check: swallowing the lookup failure as `"ok"` turns a service test red — f596845
 
 #### Manual
 
-- [x] 3.5 `/dev/generate-states` shows the three notices correctly on desktop and phone width
-- [x] 3.6 A normal lesson on local `/generate` still produces proposals and saves
+- [x] 3.5 `/dev/generate-states` shows the three notices correctly on desktop and phone width — f596845
+- [x] 3.6 A normal lesson on local `/generate` still produces proposals and saves — f596845
 
 ### Phase 4: Known words on a real database
 
 #### Automated
 
-- [ ] 4.1 DB suite passes on the local stack: `npm run test:db`
-- [ ] 4.2 Unit tests, lint and type check still pass: `npm test`, `npm run lint` and `npx astro check`
-- [ ] 4.3 Break-check: removing `rejected_too_easy` from the lookup turns a test red, and adding `rejected_wrong` turns a test red
+- [x] 4.1 DB suite passes on the local stack: `npm run test:db`
+- [x] 4.2 Unit tests, lint and type check still pass: `npm test`, `npm run lint` and `npx astro check`
+- [x] 4.3 Break-check: removing `rejected_too_easy` from the lookup turns a test red, and adding `rejected_wrong` turns a test red
 
 ### Phase 5: Docs
 
