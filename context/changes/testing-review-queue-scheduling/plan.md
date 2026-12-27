@@ -157,6 +157,8 @@ with a unique tag via `acceptBody(lessonBody(tag, …))`. Tests (oracle in brack
    `rateCard(…, "again", now − 60 d)` → present in general in the due bucket (before a new card), `isNew === false`.
    Rated again with `"good"` at `new Date()` → stored `due` moved later than the previous one and the card leaves general;
    `logCount === 2`.
+   _Addendum (2026-12-27, impl-review F1):_ the shipped test rates at `now − 30 min`, not `now − 60 d`, so the due
+   falls within the last hour and the planned `interval '1 hour'` mutation makes it fail.
 
 Assertions compare ids/flags/relative times; no exact intervals, no value computed with a production helper.
 

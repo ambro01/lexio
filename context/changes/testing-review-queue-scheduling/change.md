@@ -1,9 +1,9 @@
 ---
 change_id: testing-review-queue-scheduling
 title: Testing review queue scheduling
-status: implemented
+status: impl_reviewed
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 archived_at: null
 ---
 
