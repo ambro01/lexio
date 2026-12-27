@@ -8,7 +8,7 @@ import { useReviewDraft } from "@/components/hooks/useReviewDraft";
 import PdfLessonInput, { type PdfText } from "@/components/lesson/PdfLessonInput";
 import ProposalReviewItem from "@/components/lesson/ProposalReviewItem";
 import TooEasyGroup from "@/components/lesson/TooEasyGroup";
-import { skippedNotice as knownWordsNotice } from "@/lib/ai/known-words";
+import { generationNotices } from "@/lib/ai/generation-notices";
 import { MAX_TAG_CHARS } from "@/lib/ai/outcomes";
 import { countWords } from "@/lib/ai/proposals";
 import { tagFromFileName } from "@/lib/pdf/lesson-text";
@@ -58,8 +58,8 @@ interface RequestError {
 
 interface GenerationResponse {
   proposals: ReviewProposal[];
-  /** `skippedKnown`: proposals dropped as known words; absent means 0. */
-  meta: { model: string; skippedKnown?: number };
+  /** The optional fields feed `generationNotices`; an older server may not send them. */
+  meta: { model: string; skippedKnown?: number; invalid?: number; knownLookup?: string };
 }
 
 function isGenerationResponse(body: unknown): body is GenerationResponse {
@@ -68,7 +68,9 @@ function isGenerationResponse(body: unknown): body is GenerationResponse {
     Array.isArray(body.proposals) &&
     isRecord(body.meta) &&
     typeof body.meta.model === "string" &&
-    (body.meta.skippedKnown === undefined || typeof body.meta.skippedKnown === "number")
+    (body.meta.skippedKnown === undefined || typeof body.meta.skippedKnown === "number") &&
+    (body.meta.invalid === undefined || typeof body.meta.invalid === "number") &&
+    (body.meta.knownLookup === undefined || typeof body.meta.knownLookup === "string")
   );
 }
 
@@ -79,6 +81,16 @@ function isAcceptSetResult(body: unknown): body is AcceptSetResult {
     typeof body.merged === "number" &&
     typeof body.rejected === "number"
   );
+}
+
+/** The lines above the draft review saying that the list is incomplete or may contain known words. */
+export function DraftNotices({ lines }: { lines: string[] }) {
+  return lines.map((line) => (
+    <p key={line} className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
+      <Info className="size-4 shrink-0" />
+      {line}
+    </p>
+  ));
 }
 
 /** The sticky bar above the draft review: tag, counts and the set actions. */
@@ -176,9 +188,9 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
   const [pdf, setPdf] = useState<PdfText | null>(null);
   const [stage, setStage] = useState<Stage>({ name: "idle" });
   const [generateError, setGenerateError] = useState<RequestError | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [emptyNotices, setEmptyNotices] = useState<string[]>([]);
   // Transient: shown above the draft review, not stored with the draft and not restored on reload.
-  const [skippedNotice, setSkippedNotice] = useState<string | null>(null);
+  const [draftNotices, setDraftNotices] = useState<string[]>([]);
   const [acceptError, setAcceptError] = useState<RequestError | null>(null);
   const mounted = useRef(true);
   const tabRefs = useRef<Partial<Record<Source, HTMLButtonElement | null>>>({});
@@ -220,8 +232,8 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
     const lessonTag = tagName.trim().replace(/\s+/g, " ");
     const lessonText = source === "text" ? text : (pdf?.text ?? "");
     setGenerateError(null);
-    setNotice(null);
-    setSkippedNotice(null);
+    setEmptyNotices([]);
+    setDraftNotices([]);
     setStage({ name: "generating" });
     // No model is sent: the server uses the profile model (or the default) and reports it in meta.
     const result = await requestJson("/api/ai/proposals", "POST", { text: lessonText }, isGenerationResponse);
@@ -233,13 +245,14 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
       setGenerateError({ message: result.message, retry: canRetry(result.status) });
       return;
     }
-    const skipped = result.data.meta.skippedKnown ?? 0;
+    const { skippedKnown, invalid, knownLookup } = result.data.meta;
     const remaining = result.data.proposals.length;
+    const lines = generationNotices({ remaining, skippedKnown, invalid, knownLookup });
     if (remaining === 0) {
-      setNotice(knownWordsNotice(skipped, remaining) ?? NO_PROPOSALS);
+      setEmptyNotices(lines.length > 0 ? lines : [NO_PROPOSALS]);
       return;
     }
-    setSkippedNotice(knownWordsNotice(skipped, remaining));
+    setDraftNotices(lines);
     setAcceptError(null);
     setDraft(createDraft(lessonTag, result.data.meta.model, level, result.data.proposals));
   }
@@ -257,14 +270,14 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
       return;
     }
     clearDraft();
-    setSkippedNotice(null);
+    setDraftNotices([]);
     setStage({ name: "done", result: result.data, tagName: current.tagName });
   }
 
   function discard() {
     if (window.confirm("Odrzucić szkic? Propozycje z tej lekcji zostaną utracone i nic nie zostanie zapisane.")) {
       setAcceptError(null);
-      setSkippedNotice(null);
+      setDraftNotices([]);
       clearDraft();
     }
   }
@@ -274,8 +287,8 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
     setText("");
     setPdf(null);
     setGenerateError(null);
-    setNotice(null);
-    setSkippedNotice(null);
+    setEmptyNotices([]);
+    setDraftNotices([]);
     setStage({ name: "idle" });
   }
 
@@ -349,12 +362,7 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
           />
         )}
 
-        {skippedNotice && (
-          <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
-            <Info className="size-4 shrink-0" />
-            {skippedNotice}
-          </p>
-        )}
+        <DraftNotices lines={draftNotices} />
 
         {draft.level === null && (
           <p className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -507,11 +515,15 @@ export default function LessonGenerator({ userId, tagNames, maxWords, level }: P
         )}
       </div>
 
-      {notice && (
-        <p className="border-border bg-muted text-muted-foreground flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-          <Info className="size-4 shrink-0" />
-          {notice}
-        </p>
+      {emptyNotices.length > 0 && (
+        <div className="border-border bg-muted text-muted-foreground space-y-1 rounded-lg border px-3 py-2 text-sm">
+          {emptyNotices.map((line) => (
+            <p key={line} className="flex items-center gap-2">
+              <Info className="size-4 shrink-0" />
+              {line}
+            </p>
+          ))}
+        </div>
       )}
 
       {generateError && (

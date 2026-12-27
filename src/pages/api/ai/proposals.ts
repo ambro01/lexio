@@ -1,20 +1,11 @@
 import type { APIRoute } from "astro";
 import { OPENROUTER_API_KEY } from "astro:env/server";
 import { z } from "zod";
-import { dropKnownWords } from "@/lib/ai/known-words";
 import { isAiModelId } from "@/lib/ai/models";
-import {
-  InvalidModelOutputError,
-  MAX_INPUT_CHARS,
-  MAX_INPUT_WORDS,
-  validateInput,
-  type Proposal,
-} from "@/lib/ai/proposals";
-import { UpstreamError, UpstreamTimeoutError, generateProposals } from "@/lib/services/ai-generation.service";
-import { findExistingWordKeys, findKnownWordKeys, toKey } from "@/lib/services/flashcards.service";
-import { resolveProfileModel, type Lookup } from "@/lib/services/model-resolution";
+import { MAX_INPUT_CHARS, MAX_INPUT_WORDS, validateInput } from "@/lib/ai/proposals";
+import { generateLessonProposals, generationFailure } from "@/lib/services/lesson-proposals.service";
+import { resolveProfileModel } from "@/lib/services/model-resolution";
 import { createClient } from "@/lib/supabase";
-import type { ReviewProposal } from "@/types";
 
 // Hard ceiling well above the 30,000-char input cap: keeps parsing and word counting cheap on the 10 ms CPU budget.
 const MAX_TEXT_CHARS = MAX_INPUT_CHARS * 10;
@@ -36,54 +27,6 @@ function logGeneration(fields: Record<string, unknown>): void {
   // One structured line per call for Workers logs; never log the lesson text.
   // eslint-disable-next-line no-console -- intentional observability log
   console.log(JSON.stringify({ event: "ai_generation", ...fields }));
-}
-
-/**
- * Drops proposals for words the user rejected earlier as known or too easy (FR-015).
- * Never throws: when the lookup is unavailable or fails, every proposal is kept.
- */
-async function skipKnownWords(
-  proposals: Proposal[],
-  client: ReturnType<typeof createClient>,
-): Promise<{ proposals: Proposal[]; skipped: number; lookup: Lookup }> {
-  if (!client) {
-    return { proposals, skipped: 0, lookup: "unavailable" };
-  }
-  try {
-    const known = await findKnownWordKeys(
-      client,
-      proposals.map((proposal) => proposal.word),
-    );
-    const { kept, skipped } = dropKnownWords(proposals, known);
-    return { proposals: kept, skipped, lookup: "ok" };
-  } catch {
-    return { proposals, skipped: 0, lookup: "failed" };
-  }
-}
-
-/** Marks proposals whose word the user already has. Never throws: a paid generation must not fail here. */
-async function markInCollection(
-  proposals: Proposal[],
-  client: ReturnType<typeof createClient>,
-): Promise<{ proposals: ReviewProposal[]; lookup: Lookup }> {
-  let existing = new Set<string>();
-  let lookup: Lookup = "ok";
-  if (!client) {
-    lookup = "unavailable";
-  } else {
-    try {
-      existing = await findExistingWordKeys(
-        client,
-        proposals.map((proposal) => proposal.word),
-      );
-    } catch {
-      lookup = "failed";
-    }
-  }
-  return {
-    proposals: proposals.map((proposal) => ({ ...proposal, inCollection: existing.has(toKey(proposal.word)) })),
-    lookup,
-  };
 }
 
 export const POST: APIRoute = async ({ request, locals, cookies }) => {
@@ -140,9 +83,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
 
   const started = Date.now();
   try {
-    const result = await generateProposals({ text: input.text, model, apiKey: OPENROUTER_API_KEY });
-    const filtered = await skipKnownWords(result.proposals, client);
-    const marked = await markInCollection(filtered.proposals, client);
+    const result = await generateLessonProposals({ text: input.text, model, apiKey: OPENROUTER_API_KEY, client });
     logGeneration({
       status: 200,
       model: result.model,
@@ -150,44 +91,43 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       profileLookup,
       durationMs: result.durationMs,
       inputWords: input.words,
-      proposalCount: marked.proposals.length,
+      proposalCount: result.proposals.length,
       droppedCount: result.dropped,
+      invalidCount: result.invalid,
       promptTokens: result.usage.promptTokens,
       completionTokens: result.usage.completionTokens,
-      inCollectionCount: marked.proposals.filter((proposal) => proposal.inCollection).length,
-      inCollectionLookup: marked.lookup,
-      skippedKnownCount: filtered.skipped,
-      knownLookup: filtered.lookup,
+      inCollectionCount: result.proposals.filter((proposal) => proposal.inCollection).length,
+      inCollectionLookup: result.inCollectionLookup,
+      skippedKnownCount: result.skippedKnown,
+      knownLookup: result.knownLookup,
     });
     return json(200, {
-      proposals: marked.proposals,
+      proposals: result.proposals,
       meta: {
         model: result.model,
         durationMs: result.durationMs,
         inputWords: input.words,
         dropped: result.dropped,
-        skippedKnown: filtered.skipped,
+        invalid: result.invalid,
+        skippedKnown: result.skippedKnown,
+        knownLookup: result.knownLookup,
         usage: result.usage,
       },
     });
   } catch (error) {
-    const durationMs = Date.now() - started;
-    if (error instanceof UpstreamTimeoutError) {
-      logGeneration({ status: 504, model, modelSource, profileLookup, durationMs, inputWords: input.words });
-      return json(504, { error: "timeout", message: "Generowanie trwało zbyt długo. Spróbuj ponownie." });
+    const failure = generationFailure(error);
+    if (!failure) {
+      throw error;
     }
-    if (error instanceof UpstreamError || error instanceof InvalidModelOutputError) {
-      logGeneration({
-        status: 502,
-        model,
-        modelSource,
-        profileLookup,
-        durationMs,
-        inputWords: input.words,
-        reason: error.message,
-      });
-      return json(502, { error: "upstream", message: "Model AI nie odpowiedział poprawnie. Spróbuj ponownie." });
-    }
-    throw error;
+    logGeneration({
+      status: failure.status,
+      model,
+      modelSource,
+      profileLookup,
+      durationMs: Date.now() - started,
+      inputWords: input.words,
+      reason: failure.status === 502 && error instanceof Error ? error.message : undefined,
+    });
+    return json(failure.status, failure.body);
   }
 };

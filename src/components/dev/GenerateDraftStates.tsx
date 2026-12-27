@@ -2,11 +2,11 @@
 // this keeps the draft and the PDF results locally and wires the handlers of the /generate presentational pieces.
 import { useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
-import { DoneSummary, DraftHeader } from "@/components/lesson/LessonGenerator";
+import { DoneSummary, DraftHeader, DraftNotices } from "@/components/lesson/LessonGenerator";
 import PdfLessonInput, { type PdfText } from "@/components/lesson/PdfLessonInput";
 import ProposalReviewItem from "@/components/lesson/ProposalReviewItem";
 import TooEasyGroup from "@/components/lesson/TooEasyGroup";
-import { skippedNotice } from "@/lib/ai/known-words";
+import { generationNotices } from "@/lib/ai/generation-notices";
 import {
   DRAFT_VERSION,
   counts,
@@ -123,12 +123,16 @@ export default function GenerateDraftStates({ items, level, pdf }: Props) {
         />
       </Labelled>
 
-      <Labelled label="Komunikaty nad szkicem: pominięte znane słowa i podpowiedź poziomu">
+      <Labelled label="Komunikaty nad szkicem: znane słowa, niepoprawne propozycje, nieudane sprawdzenie i podpowiedź poziomu">
         <div className="space-y-2">
-          <p className="text-muted-foreground flex items-center gap-2 text-sm" role="status">
-            <Info className="size-4 shrink-0" />
-            {skippedNotice(3, items.length)}
-          </p>
+          <DraftNotices
+            lines={generationNotices({
+              remaining: items.length,
+              skippedKnown: 3,
+              invalid: 2,
+              knownLookup: "failed",
+            })}
+          />
           <p className="text-muted-foreground flex items-center gap-2 text-sm">
             <Info className="size-4 shrink-0" />
             <a href="/profile" className="text-primary hover:underline">

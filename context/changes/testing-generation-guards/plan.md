@@ -379,27 +379,27 @@ No database change. The new `meta` fields are optional in the UI, so an open tab
 
 #### Automated
 
-- [x] 2.1 Unit and contract tests pass: `npm test`
-- [x] 2.2 Lint and type check pass: `npm run lint` and `npx astro check`
-- [x] 2.3 Break-check: removing the all-malformed rule and removing the end-reason check each turn at least one test red
+- [x] 2.1 Unit and contract tests pass: `npm test` — 01b2942
+- [x] 2.2 Lint and type check pass: `npm run lint` and `npx astro check` — 01b2942
+- [x] 2.3 Break-check: removing the all-malformed rule and removing the end-reason check each turn at least one test red — 01b2942
 
 #### Manual
 
-- [x] 2.4 The literals in the success tests were checked against the recordings by a person
+- [x] 2.4 The literals in the success tests were checked against the recordings by a person — 01b2942
 
 ### Phase 3: Service and notices
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass: `npm test`
-- [ ] 3.2 Lint, UI literal check and type check pass: `npm run lint`, `npm run check:ui-literals` and `npx astro check`
-- [ ] 3.3 Build passes: `npm run build && npm run check:client-only`
-- [ ] 3.4 Break-check: swallowing the lookup failure as `"ok"` turns a service test red
+- [x] 3.1 Unit tests pass: `npm test`
+- [x] 3.2 Lint, UI literal check and type check pass: `npm run lint`, `npm run check:ui-literals` and `npx astro check`
+- [x] 3.3 Build passes: `npm run build && npm run check:client-only`
+- [x] 3.4 Break-check: swallowing the lookup failure as `"ok"` turns a service test red
 
 #### Manual
 
-- [ ] 3.5 `/dev/generate-states` shows the three notices correctly on desktop and phone width
-- [ ] 3.6 A normal lesson on local `/generate` still produces proposals and saves
+- [x] 3.5 `/dev/generate-states` shows the three notices correctly on desktop and phone width
+- [x] 3.6 A normal lesson on local `/generate` still produces proposals and saves
 
 ### Phase 4: Known words on a real database
 
