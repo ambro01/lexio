@@ -15,6 +15,7 @@
 - Auth endpoints are plain HTML form POSTs that answer with redirects (errors go in the `?error=` query param), not JSON.
 - **pdf.js is browser-only**: `pdfjs-dist` is loaded only through `src/lib/pdf/browser.ts`, via `await import(...)` inside an event handler guarded by `if (import.meta.env.SSR) return;`. Never import it (or `browser.ts`, or a `?url` worker import) statically from a component — a plain dynamic import in a `client:load` island still lands in the server (Worker) bundle. `npm run check:client-only` guards this. The same applies to `src/lib/pdf/render.ts` (canvas, browser-only) and `src/lib/pdf/scan.ts`.
 - **Scanned pages are never kept**: page images and their transcribed text are only forwarded to the AI model by `POST /api/ai/page-text`; never store them, and never put them in logs (the `page_text` log line carries counts only).
+- **Tests**: before writing or changing a test, read `context/foundation/test-plan.md`: the risk map (§2), what is deliberately not tested (§7) and the cookbook pattern for the test type (§6). Expected values come from the PRD and docs, never from the implementation.
 - **Never write to `context/archive/`.** Archived changes are immutable. If a target path starts with `context/archive/`, stop with: "This change is archived. Open a new change with `/10x-new` instead."
 
 ## Commands
