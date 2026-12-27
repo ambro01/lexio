@@ -1,9 +1,9 @@
 ---
 change_id: testing-ownership-by-id
 title: Prove no id-based operation crosses users (test rollout Phase 3)
-status: implemented
+status: impl_reviewed
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 archived_at: null
 ---
 

@@ -9,9 +9,12 @@ import { describe, expect, it } from "vitest";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../../supabase/migrations/", import.meta.url));
 
-/** SQL with block and line comments removed, so prose such as "-- not security definer" cannot trip the scan. */
+/**
+ * SQL with block and line comments removed, so prose such as "-- not security definer" cannot trip the scan. One
+ * left-to-right pass: a block-comment opener inside a line comment must not hide the code after it.
+ */
 function stripComments(sql: string): string {
-  return sql.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--.*$/gm, "");
+  return sql.replace(/\/\*[\s\S]*?\*\/|--.*$/gm, "");
 }
 
 const migrations = readdirSync(MIGRATIONS_DIR)
