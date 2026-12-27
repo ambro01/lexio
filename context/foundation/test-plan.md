@@ -67,12 +67,12 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status   | Change folder                                    |
-| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | -------- | ------------------------------------------------ |
-| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/changes/testing-sql-data-contract/       |
-| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete | context/changes/testing-review-queue-scheduling/ |
-| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/changes/testing-ownership-by-id/         |
-| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/changes/testing-generation-guards/       |
+| #   | Phase name                  | Goal (one line)                                                                                                                              | Risks covered | Test types                                      | Status   | Change folder                                         |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------- | -------- | ----------------------------------------------------- |
+| 1   | SQL data contract           | Prove set acceptance, outcome records and the quality aggregation follow PRD rules on a from-zero DB, and make that suite a required CI step | #1, #2, #6    | integration (Vitest + local Supabase), contract | complete | context/changes/testing-sql-data-contract/            |
+| 2   | Review queue and scheduling | Prove due / mastered / limit behaviour holds at time boundaries                                                                              | #3            | integration + unit                              | complete | context/changes/testing-review-queue-scheduling/      |
+| 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/changes/testing-ownership-by-id/              |
+| 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/archive/2026-12-27-testing-generation-guards/ |
 
 No dedicated AI-native phase: deterministic integration tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
 
@@ -206,7 +206,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Pinned current behaviour: removing a tag link B cannot see resolves without error (the route answers 204), and A's link stays.
 - Left in place: the `check-rls` cross-user steps (raw select / update / delete, cross-user links, `add_flashcard_tag`, tag-link delete, `record_review` / `set_flashcard_mastered` on a card with a state row, `review_queue` with A's tag, direct `review_states` / `review_log` writes, the anon checks) stay in `scripts/check-rls.mjs`; the DB suite covers the gaps and the service path.
 
-**Phase 4 — Generation guards** (`context/changes/testing-generation-guards/`)
+**Phase 4 — Generation guards** (`context/archive/2026-12-27-testing-generation-guards/`)
 
 - Covered (risk #7): recorded responses from all three models are read in full; a cut-off, filtered, failed, fenced or wrongly shaped response, or one with only malformed items, is rejected; single malformed items are dropped and counted (`invalid`); the failure bodies carry no proposals; a malformed answer stores nothing.
 - Covered (risk #5): words rejected as known or too easy do not return, also in a different case or spacing and after a later "Błędne" (one exception below); "Błędne" words may return; a manual add works and does not lift the skip; a failed lookup keeps every proposal and says so (`knownLookup`).
