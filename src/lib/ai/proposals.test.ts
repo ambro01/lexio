@@ -47,6 +47,7 @@ describe("parseProposals", () => {
     expect(result).toEqual({
       proposals: [{ ...validItem, additionalMeanings: ["rzucić"] }],
       dropped: 0,
+      invalid: 0,
     });
   });
 
@@ -86,6 +87,7 @@ describe("parseProposals", () => {
     expect(result.proposals).toHaveLength(150);
     expect(result.proposals.at(-1)?.word).toBe("word149");
     expect(result.dropped).toBe(10);
+    expect(result.invalid).toBe(0);
   });
 
   it("drops items with an invalid CEFR level", () => {
@@ -100,6 +102,18 @@ describe("parseProposals", () => {
     });
     expect(result.proposals).toEqual([validItem]);
     expect(result.dropped).toBe(1);
+  });
+
+  it("counts malformed items as invalid, apart from repeated words", () => {
+    const result = parseProposals({
+      proposals: [validItem, { ...validItem, word: "run", cefr: "D1" }, { ...validItem, word: "Give Up" }, "walk"],
+    });
+    expect(result).toEqual({ proposals: [validItem], dropped: 3, invalid: 2 });
+  });
+
+  it("throws when the list has items but every one is malformed", () => {
+    const renamedKeys = { term: "give up", polish: "poddać się" };
+    expect(() => parseProposals({ proposals: [renamedKeys, "run", null] })).toThrow(InvalidModelOutputError);
   });
 
   it("throws when the root is not an object with a proposals array", () => {

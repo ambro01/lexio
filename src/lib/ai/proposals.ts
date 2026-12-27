@@ -72,7 +72,7 @@ export const PROPOSALS_JSON_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-/** The model's JSON does not have the expected shape: no `{ proposals: array }` root, or an invalid single fill. */
+/** The model's JSON does not have the expected shape: no `{ proposals: array }` root, no valid item, or an invalid single fill. */
 export class InvalidModelOutputError extends Error {
   override name = "InvalidModelOutputError";
 }
@@ -126,22 +126,25 @@ export function toValidProposal(item: unknown): Proposal | null {
 
 /**
  * Validates the model's parsed JSON. Malformed items, items over the size limits, repeated words and items
- * beyond `MAX_SET_ITEMS` are dropped and counted; extra or over-long meanings are cut. Only a root that is
- * not `{ proposals: array }` fails the whole generation.
+ * beyond `MAX_SET_ITEMS` are dropped; extra or over-long meanings are cut. `dropped` counts every removed
+ * item, `invalid` only those that fail `toValidProposal`. The whole generation fails when the root is not
+ * `{ proposals: array }` or when the list has items but none is valid; an empty list is a success.
  */
-export function parseProposals(raw: unknown): { proposals: Proposal[]; dropped: number } {
+export function parseProposals(raw: unknown): { proposals: Proposal[]; dropped: number; invalid: number } {
   if (!isRecord(raw) || !Array.isArray(raw.proposals)) {
     throw new InvalidModelOutputError("Model output is not an object with a proposals array");
   }
   const items: unknown[] = raw.proposals;
   const seen = new Set<string>();
   const proposals: Proposal[] = [];
+  let invalid = 0;
   for (const item of items) {
     if (proposals.length >= MAX_SET_ITEMS) {
       break;
     }
     const proposal = toValidProposal(item);
     if (!proposal) {
+      invalid += 1;
       continue;
     }
     const key = proposal.word.toLowerCase();
@@ -151,5 +154,8 @@ export function parseProposals(raw: unknown): { proposals: Proposal[]; dropped: 
     seen.add(key);
     proposals.push(proposal);
   }
-  return { proposals, dropped: items.length - proposals.length };
+  if (items.length > 0 && proposals.length === 0) {
+    throw new InvalidModelOutputError("Model output has no valid proposal");
+  }
+  return { proposals, dropped: items.length - proposals.length, invalid };
 }

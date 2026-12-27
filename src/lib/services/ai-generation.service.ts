@@ -39,7 +39,10 @@ export interface GenerationUsage {
 
 export interface GenerationResult {
   proposals: Proposal[];
+  /** Every item removed from the model's list, including repeated words and items over the set limit. */
   dropped: number;
+  /** Only the malformed items among `dropped`. */
+  invalid: number;
   model: string;
   durationMs: number;
   usage: GenerationUsage;
@@ -53,7 +56,7 @@ export interface GenerateProposalsOptions {
   timeoutMs?: number;
 }
 
-/** OpenRouter failed: non-2xx status, network failure, or a response without usable JSON content. */
+/** OpenRouter failed: non-2xx status, network failure, a failed end reason, or a response without usable JSON content. */
 export class UpstreamError extends Error {
   override name = "UpstreamError";
   readonly status: number | undefined;
@@ -93,17 +96,23 @@ function readUsage(payload: Record<string, unknown>): GenerationUsage {
   };
 }
 
+function firstChoice(payload: Record<string, unknown>): Record<string, unknown> | null {
+  const first: unknown = Array.isArray(payload.choices) ? payload.choices[0] : undefined;
+  return isRecord(first) ? first : null;
+}
+
 function readContent(payload: Record<string, unknown>): string | null {
-  const choices = payload.choices;
-  if (!Array.isArray(choices)) {
-    return null;
-  }
-  const first: unknown = choices[0];
-  if (!isRecord(first) || !isRecord(first.message)) {
-    return null;
-  }
-  const content = first.message.content;
-  return typeof content === "string" ? content : null;
+  const message = firstChoice(payload)?.message;
+  return isRecord(message) && typeof message.content === "string" ? message.content : null;
+}
+
+/** End reasons that mean the answer is cut off, filtered or failed. Unknown values are accepted. */
+const FAILED_FINISH_REASONS: ReadonlySet<unknown> = new Set(["length", "content_filter", "error"]);
+
+/** True when the provider marks the answer as failed, even if its content is valid JSON. */
+function endedBadly(payload: Record<string, unknown>): boolean {
+  const choice = firstChoice(payload);
+  return choice !== null && (FAILED_FINISH_REASONS.has(choice.finish_reason) || isRecord(choice.error));
 }
 
 /** Short diagnostic from an OpenRouter payload for logs: its error message and finish_reason, never the content. */
@@ -115,9 +124,9 @@ function describeUpstream(payload: unknown): string {
   if (isRecord(payload.error) && typeof payload.error.message === "string") {
     parts.push(`error: ${payload.error.message.slice(0, 200)}`);
   }
-  const first: unknown = Array.isArray(payload.choices) ? payload.choices[0] : undefined;
-  if (isRecord(first) && typeof first.finish_reason === "string") {
-    parts.push(`finish_reason: ${first.finish_reason}`);
+  const finishReason = firstChoice(payload)?.finish_reason;
+  if (typeof finishReason === "string") {
+    parts.push(`finish_reason: ${finishReason}`);
   }
   return parts.length ? ` (${parts.join("; ")})` : "";
 }
@@ -200,6 +209,9 @@ async function requestStructuredJson(opts: StructuredJsonRequest): Promise<Struc
   if (!isRecord(payload)) {
     throw new UpstreamError("OpenRouter response is not a JSON object");
   }
+  if (endedBadly(payload)) {
+    throw new UpstreamError(`Model did not finish its answer${describeUpstream(payload)}`);
+  }
   const content = readContent(payload);
   if (content === null) {
     throw new UpstreamError(`OpenRouter response has no message content${describeUpstream(payload)}`);
@@ -232,8 +244,8 @@ export async function generateProposals(opts: GenerateProposalsOptions): Promise
     fetchImpl: opts.fetchImpl,
     timeoutMs: opts.timeoutMs,
   });
-  const { proposals, dropped } = parseProposals(result.parsed);
-  return { proposals, dropped, model: result.model, durationMs: result.durationMs, usage: result.usage };
+  const { proposals, dropped, invalid } = parseProposals(result.parsed);
+  return { proposals, dropped, invalid, model: result.model, durationMs: result.durationMs, usage: result.usage };
 }
 
 export interface FillWordOptions {

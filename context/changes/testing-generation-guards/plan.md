@@ -366,26 +366,26 @@ No database change. The new `meta` fields are optional in the UI, so an open tab
 
 #### Automated
 
-- [x] 1.1 Three recordings exist, one per configured model, and each parses as JSON
-- [x] 1.2 No recording contains an API key or an `Authorization` header
-- [x] 1.3 Lint and type check pass: `npm run lint` and `npx astro check`
+- [x] 1.1 Three recordings exist, one per configured model, and each parses as JSON — a9513c0
+- [x] 1.2 No recording contains an API key or an `Authorization` header — a9513c0
+- [x] 1.3 Lint and type check pass: `npm run lint` and `npx astro check` — a9513c0
 
 #### Manual
 
-- [x] 1.4 The user has agreed to the paid calls and the recording run used their OpenRouter key
-- [x] 1.5 The user or reviewer has read each recording and confirmed it is a normal, complete answer
+- [x] 1.4 The user has agreed to the paid calls and the recording run used their OpenRouter key — a9513c0
+- [x] 1.5 The user or reviewer has read each recording and confirmed it is a normal, complete answer — a9513c0
 
 ### Phase 2: Model output guard
 
 #### Automated
 
-- [ ] 2.1 Unit and contract tests pass: `npm test`
-- [ ] 2.2 Lint and type check pass: `npm run lint` and `npx astro check`
-- [ ] 2.3 Break-check: removing the all-malformed rule and removing the end-reason check each turn at least one test red
+- [x] 2.1 Unit and contract tests pass: `npm test`
+- [x] 2.2 Lint and type check pass: `npm run lint` and `npx astro check`
+- [x] 2.3 Break-check: removing the all-malformed rule and removing the end-reason check each turn at least one test red
 
 #### Manual
 
-- [ ] 2.4 The literals in the success tests were checked against the recordings by a person
+- [x] 2.4 The literals in the success tests were checked against the recordings by a person
 
 ### Phase 3: Service and notices
 
