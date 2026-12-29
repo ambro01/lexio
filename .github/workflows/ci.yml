@@ -65,3 +65,45 @@ jobs:
           BASE_URL=http://localhost:4321 npm run smoke
       - if: always()
         run: supabase stop --no-backup
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # A throwaway user on the job's own local Supabase, created below.
+      E2E_USERNAME: e2e@example.com
+      E2E_PASSWORD: E2e-Ci-Passw0rd!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          # Keep equal to the version in the smoke job.
+          version: 2.117.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start local Supabase
+        run: |
+          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' > supabase.env
+      - name: Configure the app and create the test user
+        # The AI key only has to be set: Playwright points the app at a local mock of OpenRouter.
+        run: |
+          source supabase.env
+          printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\nOPENROUTER_API_KEY=mocked\n' "$API_URL" "$ANON_KEY" > .env
+          cp .env .dev.vars
+          curl -sS --fail-with-body -o /dev/null "$API_URL/auth/v1/signup" -H "apikey: $ANON_KEY" \
+            -H "Content-Type: application/json" -d "{\"email\":\"$E2E_USERNAME\",\"password\":\"$E2E_PASSWORD\"}"
+      # Playwright builds the app and serves the production preview itself (webServer in playwright.config.ts).
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+      - if: always()
+        run: supabase stop --no-backup

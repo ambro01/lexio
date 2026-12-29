@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-27
+> Last updated: 2026-12-29
 
 ## 1. Strategy
 
@@ -74,19 +74,21 @@ orchestrator updates Status as artifacts appear on disk.
 | 3   | Ownership by id             | Prove no id-based operation crosses users                                                                                                    | #4            | integration (two users)                         | complete | context/archive/2026-12-26-testing-ownership-by-id/         |
 | 4   | Generation guards           | Prove known-word suppression and invalid model output end correctly                                                                          | #5, #7        | unit + contract (recorded responses)            | complete | context/archive/2026-12-27-testing-generation-guards/       |
 
-No dedicated AI-native phase: deterministic integration tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
+No dedicated AI-native phase: deterministic tests cover all seven risks more cheaply (see §4 for the optional browser smoke).
+
+Outside the phases, one browser test was added on 2026-12-29 for the part of risk #1 that the DB suite cannot see: the review draft lives in the browser until it is accepted (see §6.6).
 
 ## 4. Stack
 
-| Layer                | Tool                                                      | Version              | Notes                                                                                                                                                                   |
-| -------------------- | --------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| unit                 | Vitest                                                    | ^5.1.0               | 27 files, all under `src/lib/**`; no globals; modules under test must not import `astro:*`                                                                              |
-| integration (DB)     | Vitest + local Supabase                                   | Supabase CLI 2.117.0 | `tests/db/` (`npm run test:db`, config `vitest.db.config.ts`); runs in the CI smoke job on a from-zero local Supabase                                                   |
-| isolation check      | `npm run check:rls` script                                | n/a                  | two-user table check; extended by Phase 3                                                                                                                               |
-| smoke                | `npm run smoke` script                                    | n/a                  | auth flow against production preview                                                                                                                                    |
-| API mocking          | none                                                      | —                    | no library: only `fetch` is replaced (`fetchImpl`), answering with OpenRouter responses recorded by `npm run record:responses` — see §6.1                               |
-| e2e                  | none                                                      | —                    | not planned; no risk needs the full browser path more cheaply than integration                                                                                          |
-| (optional) AI-native | built-in browser / Claude in Chrome — checked: 2026-12-26 | n/a                  | manual agent-driven smoke of `/generate` and `/review` after a deploy or `db push`. When NOT to use: as a regression gate or for anything a DB/integration test asserts |
+| Layer                | Tool                                                      | Version              | Notes                                                                                                                                                                                                                           |
+| -------------------- | --------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unit                 | Vitest                                                    | ^5.1.0               | 27 files, all under `src/lib/**`; no globals; modules under test must not import `astro:*`                                                                                                                                      |
+| integration (DB)     | Vitest + local Supabase                                   | Supabase CLI 2.117.0 | `tests/db/` (`npm run test:db`, config `vitest.db.config.ts`); runs in the CI smoke job on a from-zero local Supabase                                                                                                           |
+| isolation check      | `npm run check:rls` script                                | n/a                  | two-user table check; extended by Phase 3                                                                                                                                                                                       |
+| smoke                | `npm run smoke` script                                    | n/a                  | auth flow against production preview                                                                                                                                                                                            |
+| API mocking          | none                                                      | —                    | no library. E2E runs use a local OpenRouter mock server (`tests/e2e/mocks/`, see §6.6). Elsewhere only `fetch` is replaced (`fetchImpl`), answering with OpenRouter responses recorded by `npm run record:responses` — see §6.1 |
+| e2e                  | Playwright Test, Chromium                                 | ^1.66.1              | `tests/e2e/` (`npx playwright test`), against the production preview with a real local Supabase and a mocked OpenRouter; only for risks that exist only in the browser, see §6.6. Commands and ports: `test-stack.md`           |
+| (optional) AI-native | built-in browser / Claude in Chrome — checked: 2026-12-26 | n/a                  | manual agent-driven smoke of `/generate` and `/review` after a deploy or `db push`. When NOT to use: as a regression gate or for anything a DB/integration test asserts                                                         |
 
 Test-base profile: `sparse` — Vitest configured, 27 unit files concentrated in pure helpers; API routes, DB functions and UI islands untested.
 
@@ -99,16 +101,17 @@ Test-base profile: `sparse` — Vitest configured, 27 unit files concentrated in
 
 ## 5. Quality Gates
 
-| Gate                                         | Where                              | Required?                           | Catches                                                                       |
-| -------------------------------------------- | ---------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
-| lint + `check:ui-literals`                   | local (pre-commit) + CI            | required                            | style and UI-contract drift                                                   |
-| typecheck (`astro check`)                    | CI                                 | required                            | type drift                                                                    |
-| unit (`npm test`)                            | local + CI                         | required                            | helper logic regressions                                                      |
-| DB integration + contract                    | CI `smoke` job (`npm run test:db`) | required                            | set acceptance, outcome and aggregation regressions; migration/contract drift |
-| isolation (`check:rls` + id-based ownership) | CI smoke job                       | required; extended after §3 Phase 3 | cross-user data access                                                        |
-| `check:client-only`                          | CI after build                     | required                            | pdf.js / browser code in the Worker bundle                                    |
-| smoke against production preview             | CI                                 | required                            | broken auth flow on built output                                              |
-| post-`db push` manual smoke                  | between `db push` and deploy       | recommended after §3 Phase 1        | environment-specific RPC drift (interview Q2)                                 |
+| Gate                                         | Where                              | Required?                           | Catches                                                                                            |
+| -------------------------------------------- | ---------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| lint + `check:ui-literals`                   | local (pre-commit) + CI            | required                            | style and UI-contract drift                                                                        |
+| typecheck (`astro check`)                    | CI                                 | required                            | type drift                                                                                         |
+| unit (`npm test`)                            | local + CI                         | required                            | helper logic regressions                                                                           |
+| DB integration + contract                    | CI `smoke` job (`npm run test:db`) | required                            | set acceptance, outcome and aggregation regressions; migration/contract drift                      |
+| isolation (`check:rls` + id-based ownership) | CI smoke job                       | required; extended after §3 Phase 3 | cross-user data access                                                                             |
+| `check:client-only`                          | CI after build                     | required                            | pdf.js / browser code in the Worker bundle                                                         |
+| smoke against production preview             | CI                                 | required                            | broken auth flow on built output                                                                   |
+| E2E (`npx playwright test`)                  | CI `e2e` job                       | required                            | a review draft lost on reload, a broken path from the UI to the collection, an open protected page |
+| post-`db push` manual smoke                  | between `db push` and deploy       | recommended after §3 Phase 1        | environment-specific RPC drift (interview Q2)                                                      |
 
 ## 6. Cookbook Patterns
 
@@ -213,6 +216,16 @@ the relevant rollout phase ships; before that, the sub-section reads
 - Fixed on the way: a list of only malformed items was reported as "no words found", and valid JSON with a failed end reason was accepted.
 - Pinned current behaviour: a proposal edited before a known rejection suppresses the word the AI proposed; an unknown or missing end reason is accepted.
 - Found, not fixed: `give up` and `give  up` (two spaces) in one response count as different words; a word with both a double quote and a comma is missed by the known-words lookup (the client library does not escape the quote); inflected forms ("wilting" / "wilt") are not matched.
+
+### 6.6 Adding an E2E test
+
+- **When**: only when the failure exists only in the rendered UI or in browser state, or needs several real boundaries at once (sign-in, routing, API, DB). If a DB or unit test can show it, write that one instead. One test per risk, one test per file.
+- **Where and run**: `tests/e2e/<name>.spec.ts`, `npx playwright test tests/e2e/<name>.spec.ts`. Setup is in `README.md` ("E2E tests"); CI runs the suite in the `e2e` job.
+- **Sign-in**: specs start signed in as the shared test user (`auth.setup.ts`). Never sign that user out.
+- **Real and mocked**: auth, API and database are real. Only OpenRouter is mocked: `OPENROUTER_BASE_URL`, set only in the E2E build, points the app at `tests/e2e/mocks/openrouter-mock.ts`, which proposes every lesson word that starts with `e2e`. It answers other AI calls (word fill, page transcription) with 503; extend it when a test needs them.
+- **Data**: put a unique run id in every word and tag, and delete the rows in `afterEach` with `connectLocalDb().deleteRun(runId)` (`tests/e2e/local-db.ts`). It uses the local stack's admin key, because users cannot delete their `proposal_outcomes`. Never use that key in `src/` or to check a result.
+- **Break-check**: undo the protected behaviour in `src/`, see the test go red on the assertion for the risk, restore it.
+- **Reference tests**: `tests/e2e/lesson-draft-survives-reload.spec.ts` (risk #1: a correction and a rejection made before a reload decide what is saved), `tests/e2e/seed.spec.ts` (a signed-out visitor to a protected page gets the sign-in form).
 
 ## 7. What We Deliberately Don't Test
 

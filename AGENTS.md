@@ -23,7 +23,7 @@
 Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are in `package.json`. Not obvious from there:
 
 - `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades.
-- `npx astro check` — type-check `.astro`/`.ts` files. CI order: `astro sync` → lint → `astro check` → build, plus a smoke job against the production preview with a local Supabase (see `.github/workflows/ci.yml`). The CI build needs the `SUPABASE_URL` and `SUPABASE_KEY` repo secrets.
+- `npx astro check` — type-check `.astro`/`.ts` files. CI order: `astro sync` → lint → `astro check` → build, plus a smoke job and an e2e job, both against the production preview with a local Supabase (see `.github/workflows/ci.yml`). The CI build needs the `SUPABASE_URL` and `SUPABASE_KEY` repo secrets.
 
 - `npm run db:types` — regenerate `src/db/database.types.ts` from the running local Supabase (`supabase gen types typescript --local`). Run after every migration and commit the result.
 - `npm run check:rls` — two-user RLS isolation and one-word-per-user check (`scripts/check-rls.mjs`) against local Supabase; needs `SUPABASE_URL` / `SUPABASE_KEY` env (values from `npx supabase status -o env`). CI runs it in the smoke job.
@@ -31,6 +31,7 @@ Standard scripts (`dev`, `build`, `preview`, `lint`, `lint:fix`, `format`) are i
 - `npm run check:ui-literals` — fails on palette classes, colour literals or arbitrary px/rem values in the dashboard, collection and add files (`scripts/check-ui-literals.mjs`). CI runs it in the ci job after lint; the pre-commit hook runs it via `lint-staged`.
 - `npm test` — Vitest unit tests (`src/**/*.test.ts`, config in `vitest.config.ts`); no network or API key needed. Import `describe`/`it`/`expect` from `vitest` explicitly (no globals). Modules under test must not import `astro:*`. CI runs it after lint. DB tests are not part of it (see `npm run test:db`).
 - `npm run test:db` — Vitest DB integration + contract suite (`tests/db/**/*.test.ts`, config in `vitest.db.config.ts`) against the local Supabase; needs `SUPABASE_URL` / `SUPABASE_KEY` of the local stack (`API_URL` / `ANON_KEY` from `npx supabase status -o env`). CI runs it in the smoke job after `check:rls`.
+- `npx playwright test` — browser tests (`tests/e2e/`); Playwright builds and serves the app itself and mocks OpenRouter (`tests/e2e/mocks/`). Setup: "E2E tests" in `README.md`; when to add one: `context/foundation/test-plan.md` §6.6. CI runs it in the e2e job.
 - `npm run record:responses` — records one real OpenRouter response per configured model into `tests/fixtures/openrouter/` for the contract tests (`scripts/record-model-responses.mjs`). Paid calls; needs `OPENROUTER_API_KEY`. Re-run after changing the models, the prompt or the schema, then update the literals in `src/lib/services/ai-generation.contract.test.ts` by hand. Never edit a recording.
 
 ## Architecture

@@ -69,6 +69,7 @@ npm run dev
 - `npm run format` - Run Prettier
 - `npm test` - Run unit tests (Vitest)
 - `npm run test:db` - Run DB integration and contract tests (needs the local Supabase stack)
+- `npx playwright test` - Run the browser (E2E) tests (needs the local Supabase stack, see [E2E tests](#e2e-tests))
 - `npm run test:hooks` - Check that the agent hooks in `.claude/hooks/` work (run it after changing them)
 - `npm run check:rls` - Check that one user cannot see another user's data (needs the local Supabase stack)
 - `npm run check:ui-literals` - Check that the cleaned-up views use design tokens, not raw colours or sizes
@@ -226,14 +227,31 @@ BASE_URL=http://localhost:4321 npm run smoke
 
 It needs a reachable Supabase instance (local or cloud) with email confirmation disabled.
 
-> **Note:** this is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. Application behaviour is covered by the unit tests (`npm test`) and the DB integration and contract tests (`npm run test:db`). The testing strategy lives in `context/foundation/test-plan.md`.
+> **Note:** this is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. Application behaviour is covered by the unit tests (`npm test`), the DB integration and contract tests (`npm run test:db`) and the browser tests (`npx playwright test`). The testing strategy lives in `context/foundation/test-plan.md`.
+
+## E2E tests
+
+Playwright specs live in `tests/e2e/`. Playwright builds the app and serves the production preview on port 4331 itself, and replaces OpenRouter with a local mock, so no paid AI calls are made. Before the first run:
+
+1. Install the browser: `npx playwright install chromium`.
+2. Start the local Supabase and fill `.env` and `.dev.vars` as described in [Supabase Configuration](#supabase-configuration). `OPENROUTER_API_KEY` must be set, but any value works.
+3. Sign up a test user in the local app and put its e-mail and password in `.env` as `E2E_USERNAME` and `E2E_PASSWORD`.
+
+Stop `npm run dev` first, then run:
+
+```bash
+npx playwright test
+```
+
+Afterwards the build in `dist/` still points at the mock. Run `npm run build` before `npm run preview`.
 
 ## CI
 
-GitHub Actions runs two jobs on every push and PR to `master`:
+GitHub Actions runs three jobs on every push and PR to `master`:
 
 - **ci** — lint, UI literal check, unit tests, `astro check`, build and the client-only check. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
 - **smoke** — starts a local Supabase via the Supabase CLI, runs the RLS isolation check and the DB integration and contract tests, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
+- **e2e** — starts its own local Supabase, creates a test user and runs the Playwright tests in Chromium with a mocked OpenRouter. When it fails, the Playwright report is attached to the run. No secrets required.
 
 ## License
 
