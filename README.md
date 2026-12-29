@@ -69,6 +69,7 @@ npm run dev
 - `npm run format` - Run Prettier
 - `npm test` - Run unit tests (Vitest)
 - `npm run test:db` - Run DB integration and contract tests (needs the local Supabase stack)
+- `npm run test:hooks` - Check that the agent hooks in `.claude/hooks/` work (run it after changing them)
 - `npm run check:rls` - Check that one user cannot see another user's data (needs the local Supabase stack)
 - `npm run check:ui-literals` - Check that the cleaned-up views use design tokens, not raw colours or sizes
 - `npm run check:client-only` - After a build, check that pdf.js did not end up in the server bundle
