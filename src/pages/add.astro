@@ -19,11 +19,11 @@ if (client) {
 
 <Layout title="Dodaj słowo">
   <div class="bg-cosmic min-h-screen p-4">
-    <div class="mx-auto my-8 w-full max-w-xl bg-card text-card-foreground border-border rounded-2xl border p-4 sm:p-8">
+    <div class="mx-auto my-8 w-full max-w-3xl bg-card text-card-foreground border-border rounded-2xl border p-4 sm:p-8">
       <div class="mb-6 flex items-center justify-between gap-4">
         <h1 class="text-foreground text-2xl font-bold">Dodaj słowo</h1>
         <a href="/dashboard" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
-          ← Dashboard
+          ← Start
         </a>
       </div>
       <AddWord tagNames={tagNames} client:load />

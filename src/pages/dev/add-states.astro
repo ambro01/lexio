@@ -118,14 +118,14 @@ const shell = "bg-card text-card-foreground border-border w-full rounded-2xl bor
 
       <section aria-label="Karty" class="mt-8">
         <h2 class="text-xl font-semibold">(d) Karty</h2>
-        <div class:list={cn(shell, "mt-4 max-w-xl")}>
+        <div class:list={cn(shell, "mt-4 max-w-3xl")}>
           <ProposalReviewStates cases={cases} client:load />
         </div>
       </section>
 
       <section aria-label="Zapisano" class="mt-8">
         <h2 class="text-xl font-semibold">(e) Zapisano</h2>
-        <div class:list={cn(shell, "mt-4 max-w-xl space-y-4")}>
+        <div class:list={cn(shell, "mt-4 max-w-3xl space-y-4")}>
           <SavedMessage word="to wander" merged={false} tagged={false} />
           <SavedMessage word="to wander" merged={true} tagged={true} />
         </div>

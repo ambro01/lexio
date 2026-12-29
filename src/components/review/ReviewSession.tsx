@@ -449,7 +449,7 @@ export function SessionSummary({
           Zacznij od nowa
         </Button>
         <Button asChild variant="outline" className="w-full sm:w-auto">
-          <a href="/dashboard">Dashboard</a>
+          <a href="/dashboard">Start</a>
         </Button>
       </div>
     </div>

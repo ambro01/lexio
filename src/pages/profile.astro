@@ -8,6 +8,8 @@ import { getProfile } from "@/lib/services/profiles.service";
 import { createClient } from "@/lib/supabase";
 import type { Profile } from "@/types";
 
+const { user } = Astro.locals;
+
 // The middleware redirects anonymous users. The read is required: without it (no client or a failed read) the
 // page shows an error with a reload link and no form, because saving replaces both fields.
 let profile: Profile | null = null;
@@ -29,13 +31,19 @@ if (client) {
 
 <Layout title="Profil">
   <div class="bg-cosmic min-h-screen p-4">
-    <div class="bg-card text-card-foreground border-border mx-auto my-8 w-full max-w-xl rounded-2xl border p-4 sm:p-8">
+    <div class="bg-card text-card-foreground border-border mx-auto my-8 w-full max-w-3xl rounded-2xl border p-4 sm:p-8">
       <div class="mb-6 flex items-center justify-between gap-4">
         <h1 class="text-foreground text-2xl font-bold">Profil</h1>
         <a href="/dashboard" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
-          ← Dashboard
+          ← Start
         </a>
       </div>
+      {user?.email && (
+        <div class="mb-6 space-y-2">
+          <p class="text-muted-foreground text-sm font-medium">Zalogowano jako</p>
+          <p class="text-foreground font-semibold break-all">{user.email}</p>
+        </div>
+      )}
       {profile ? (
         <ProfileForm profile={profile} models={AI_MODELS} defaultModelId={DEFAULT_AI_MODEL_ID} client:load />
       ) : (

@@ -13,11 +13,12 @@ if (!enabled) {
   Astro.response.status = 404;
 }
 
-const email = "anna@example.com";
 const ok = (length: number): DashboardQueue => ({ status: "ok", ...queueSummary(length) });
 
 const views: { label: string; passwordUpdated: boolean; queue: DashboardQueue }[] = [
   { label: "Domyślny (20 kart)", passwordUpdated: false, queue: ok(20) },
+  { label: "Domyślny (1 karta)", passwordUpdated: false, queue: ok(1) },
+  { label: "Domyślny (3 karty)", passwordUpdated: false, queue: ok(3) },
   { label: "Domyślny, limit (100+)", passwordUpdated: false, queue: ok(100) },
   { label: "Pusty", passwordUpdated: false, queue: ok(0) },
   { label: "Błąd odczytu kolejki", passwordUpdated: false, queue: { status: "error" } },
@@ -29,7 +30,7 @@ const views: { label: string; passwordUpdated: boolean; queue: DashboardQueue }[
 const focusRing = "border-ring ring-ring/50 ring-3";
 const controls: { label: string; variant: "default" | "outline" | "ghost"; hover: string }[] = [
   { label: "Zacznij powtórkę", variant: "default", hover: "bg-primary/90" },
-  { label: "Kolekcja", variant: "outline", hover: "bg-input/50" },
+  { label: "Dodaj słowo", variant: "outline", hover: "bg-input/50" },
   { label: "Wyloguj", variant: "ghost", hover: "bg-accent/50" },
 ];
 
@@ -76,7 +77,7 @@ const matrix = [
           {views.map((view) => (
             <figure class="flex flex-col items-center gap-2">
               <figcaption class="text-muted-foreground text-sm font-medium">{view.label}</figcaption>
-              <DashboardView email={email} passwordUpdated={view.passwordUpdated} queue={view.queue} />
+              <DashboardView passwordUpdated={view.passwordUpdated} queue={view.queue} />
             </figure>
           ))}
         </div>

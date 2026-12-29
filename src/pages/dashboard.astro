@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase";
 
 // The middleware redirects anonymous users. The queue count is read here during SSR; without it (no client or a
 // failed read) the view shows the error state and keeps the review link.
-const { user } = Astro.locals;
 const passwordUpdated = Astro.url.searchParams.get("password_updated") === "1";
 
 const client = createClient(Astro.request.headers, Astro.cookies);
@@ -29,8 +28,8 @@ const queue: DashboardQueue = client
   : { status: "error" };
 ---
 
-<Layout title="Panel — Lexio">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <DashboardView email={user?.email ?? ""} passwordUpdated={passwordUpdated} queue={queue} />
+<Layout title="Lexio">
+  <div class="bg-cosmic min-h-screen p-4">
+    <DashboardView passwordUpdated={passwordUpdated} queue={queue} />
   </div>
 </Layout>

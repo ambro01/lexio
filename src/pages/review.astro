@@ -29,11 +29,11 @@ if (client) {
 
 <Layout title="Powtórka">
   <div class="bg-cosmic min-h-screen p-4">
-    <div class="bg-card text-card-foreground border-border mx-auto my-8 w-full max-w-xl rounded-2xl border p-4 sm:p-8">
+    <div class="bg-card text-card-foreground border-border mx-auto my-8 w-full max-w-3xl rounded-2xl border p-4 sm:p-8">
       <div class="mb-6 flex items-center justify-between gap-4">
         <h1 class="text-foreground text-2xl font-bold">Powtórka</h1>
         <a href="/dashboard" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
-          ← Dashboard
+          ← Start
         </a>
       </div>
       <ReviewSession tags={tags} client:load />

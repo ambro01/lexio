@@ -12,6 +12,14 @@ export type DashboardQueue = ({ status: "ok" } & QueueSummary) | { status: "erro
 /** The dashboard reads at most this many cards, so a full read means "this many or more". */
 export const QUEUE_CAP = 100;
 
+const pluralRules = new Intl.PluralRules("pl");
+
+/** The Polish form of "słowo" that goes with `count`: 1 słowo, 3 słowa, 12 słów. */
+export function wordForm(count: number): string {
+  const rule = pluralRules.select(count);
+  return rule === "one" ? "słowo" : rule === "few" ? "słowa" : "słów";
+}
+
 export function queueSummary(length: number, cap = QUEUE_CAP): QueueSummary {
   return {
     count: length,
