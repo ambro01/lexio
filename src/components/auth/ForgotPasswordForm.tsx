@@ -15,9 +15,9 @@ export default function ForgotPasswordForm({ serverError }: Props) {
   function validate() {
     let next: string | undefined;
     if (!email.trim()) {
-      next = "Email is required";
+      next = "Podaj adres email";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      next = "Enter a valid email address";
+      next = "Podaj prawidłowy adres email";
     }
     setError(next);
     return next === undefined;
@@ -40,15 +40,15 @@ export default function ForgotPasswordForm({ serverError }: Props) {
           setEmail(v);
           if (error) setError(undefined);
         }}
-        placeholder="you@example.com"
+        placeholder="ty@example.com"
         error={error}
         icon={<Mail className="size-4" />}
       />
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Sending..." icon={<Send className="size-4" />}>
-        Send reset link
+      <SubmitButton pendingText="Wysyłanie..." icon={<Send className="size-4" />}>
+        Wyślij link
       </SubmitButton>
     </form>
   );

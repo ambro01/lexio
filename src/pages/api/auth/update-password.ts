@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { AUTH_NOT_CONFIGURED, authErrorMessage } from "@/lib/auth-errors";
 import { createClient } from "@/lib/supabase";
 
 export const POST: APIRoute = async (context) => {
@@ -7,7 +8,7 @@ export const POST: APIRoute = async (context) => {
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
-    return context.redirect(`/auth/update-password?error=${encodeURIComponent("Supabase is not configured")}`);
+    return context.redirect(`/auth/update-password?error=${encodeURIComponent(AUTH_NOT_CONFIGURED)}`);
   }
 
   const {
@@ -15,14 +16,14 @@ export const POST: APIRoute = async (context) => {
   } = await supabase.auth.getUser();
   if (!user) {
     return context.redirect(
-      `/auth/forgot-password?error=${encodeURIComponent("Your reset session has expired. Request a new link.")}`,
+      `/auth/forgot-password?error=${encodeURIComponent("Sesja zmiany hasła wygasła. Poproś o nowy link.")}`,
     );
   }
 
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
-    return context.redirect(`/auth/update-password?error=${encodeURIComponent(error.message)}`);
+    return context.redirect(`/auth/update-password?error=${encodeURIComponent(authErrorMessage(error))}`);
   }
 
   // A reset usually follows a compromise: end every other session, keep this one.

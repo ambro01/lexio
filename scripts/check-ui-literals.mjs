@@ -1,4 +1,4 @@
-// UI literal guard: the cleaned views (landing, dashboard, collection, add, generate, profile, review and stats) must use design tokens and role classes (`bg-card`,
+// UI literal guard: the cleaned views (landing, dashboard, collection, add, generate, profile, review, stats and auth) must use design tokens and role classes (`bg-card`,
 // `text-muted-foreground`, `text-primary`, ...), never Tailwind palette classes, colour literals or arbitrary px/rem
 // values. Scans a fixed file list and ignores CLI args (lint-staged appends staged file names):
 // node scripts/check-ui-literals.mjs
@@ -38,6 +38,19 @@ const FILES = [
   "src/pages/stats.astro",
   "src/components/stats/StatsView.astro",
   "src/pages/dev/stats-states.astro",
+  "src/pages/auth/confirm-email.astro",
+  "src/pages/auth/forgot-password.astro",
+  "src/pages/auth/signin.astro",
+  "src/pages/auth/signup.astro",
+  "src/pages/auth/update-password.astro",
+  "src/components/auth/ForgotPasswordForm.tsx",
+  "src/components/auth/FormField.tsx",
+  "src/components/auth/PasswordToggle.tsx",
+  "src/components/auth/ServerError.tsx",
+  "src/components/auth/SignInForm.tsx",
+  "src/components/auth/SignUpForm.tsx",
+  "src/components/auth/SubmitButton.tsx",
+  "src/components/auth/UpdatePasswordForm.tsx",
 ];
 const PALETTE =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black";
