@@ -52,6 +52,7 @@ export interface GenerateProposalsOptions {
   text: string;
   model: AiModelId;
   apiKey: string;
+  baseUrl?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -140,6 +141,7 @@ export type ContentPart = { type: "text"; text: string } | { type: "image_url"; 
 interface StructuredJsonRequest {
   model: AiModelId;
   apiKey: string;
+  baseUrl?: string;
   system: string;
   /** Plain text, or text and image parts for a vision call. */
   user: string | ContentPart[];
@@ -163,11 +165,13 @@ interface StructuredJsonResult {
  */
 async function requestStructuredJson(opts: StructuredJsonRequest): Promise<StructuredJsonResult> {
   const fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
+  // Overridden only by Playwright runs (OPENROUTER_BASE_URL), which must not reach the paid API.
+  const url = opts.baseUrl ? `${opts.baseUrl}/chat/completions` : OPENROUTER_URL;
   const started = Date.now();
 
   let payload: unknown;
   try {
-    const response = await fetchImpl(OPENROUTER_URL, {
+    const response = await fetchImpl(url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${opts.apiKey}`,
@@ -239,6 +243,7 @@ export async function generateProposals(opts: GenerateProposalsOptions): Promise
   const result = await requestStructuredJson({
     model: opts.model,
     apiKey: opts.apiKey,
+    baseUrl: opts.baseUrl,
     system: SYSTEM_PROMPT,
     user: `Lesson text:\n\n${opts.text}`,
     schemaName: "flashcard_proposals",
@@ -257,6 +262,7 @@ export interface FillWordOptions {
   context?: string;
   model: AiModelId;
   apiKey: string;
+  baseUrl?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -273,6 +279,7 @@ export async function fillWord(opts: FillWordOptions): Promise<FillWordResult> {
   const result = await requestStructuredJson({
     model: opts.model,
     apiKey: opts.apiKey,
+    baseUrl: opts.baseUrl,
     system: WORD_FILL_SYSTEM_PROMPT,
     user: wordFillUserMessage({ word: opts.word, context: opts.context }),
     schemaName: "word_fill",
@@ -294,6 +301,7 @@ export interface TranscribePageOptions {
   image: string;
   model: AiModelId;
   apiKey: string;
+  baseUrl?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -311,6 +319,7 @@ export async function transcribePage(opts: TranscribePageOptions): Promise<Trans
   const result = await requestStructuredJson({
     model: opts.model,
     apiKey: opts.apiKey,
+    baseUrl: opts.baseUrl,
     system: PAGE_TEXT_SYSTEM_PROMPT,
     user: [
       { type: "text", text: "Transcribe this lesson page." },

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { OPENROUTER_API_KEY } from "astro:env/server";
+import { OPENROUTER_API_KEY, OPENROUTER_BASE_URL } from "astro:env/server";
 import { MAX_PAGE_IMAGE_CHARS, pageImageSchema } from "@/lib/ai/page-text";
 import { InvalidModelOutputError, countWords } from "@/lib/ai/proposals";
 import { UpstreamError, UpstreamTimeoutError, transcribePage } from "@/lib/services/ai-generation.service";
@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
 
   const started = Date.now();
   try {
-    const result = await transcribePage({ image, model, apiKey: OPENROUTER_API_KEY });
+    const result = await transcribePage({ image, model, apiKey: OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL });
     logPageText({
       status: 200,
       model: result.model,

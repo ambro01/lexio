@@ -20,6 +20,7 @@ export interface LessonProposalsOptions {
   text: string;
   model: AiModelId;
   apiKey: string;
+  baseUrl?: string;
   /** `null` when Supabase is not configured: both lookups are then reported as "unavailable". */
   client: FlashcardsClient | null;
   fetchImpl?: typeof fetch;

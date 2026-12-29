@@ -40,6 +40,16 @@ function stubFetch(respond: (init: RequestInit | undefined) => Promise<Response>
 const baseOpts = { text: "I will never give up.", model: "anthropic/claude-haiku-5.5", apiKey: "test-key" } as const;
 
 describe("generateProposals", () => {
+  it("calls the overridden base URL when one is given", async () => {
+    const { calls, fetchImpl } = stubFetch(() =>
+      Promise.resolve(completion(JSON.stringify({ proposals: [proposal] }))),
+    );
+
+    await generateProposals({ ...baseOpts, fetchImpl, baseUrl: "http://localhost:3199" });
+
+    expect(calls.map((call) => call.url)).toEqual(["http://localhost:3199/chat/completions"]);
+  });
+
   it("sends model, json_schema and auth header and returns proposals with usage", async () => {
     const { calls, fetchImpl } = stubFetch(() =>
       Promise.resolve(

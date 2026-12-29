@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { OPENROUTER_API_KEY } from "astro:env/server";
+import { OPENROUTER_API_KEY, OPENROUTER_BASE_URL } from "astro:env/server";
 import { MAX_TEXT_CHARS, MAX_WORD_CHARS } from "@/lib/ai/limits";
 import { InvalidModelOutputError } from "@/lib/ai/proposals";
 import { MAX_FILL_WORDS, wordFillInputSchema } from "@/lib/ai/word-fill";
@@ -92,7 +92,13 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
 
   const started = Date.now();
   try {
-    const result = await fillWord({ word: input.word, context: input.context, model, apiKey: OPENROUTER_API_KEY });
+    const result = await fillWord({
+      word: input.word,
+      context: input.context,
+      model,
+      apiKey: OPENROUTER_API_KEY,
+      baseUrl: OPENROUTER_BASE_URL,
+    });
     // Normalisation can turn a new input into an existing word ("went" → "go"), so the filled word is checked too.
     const filled = await lookupWord(client, result.proposal.word);
     // Exact comparison after whitespace collapse: a case change ("Gave up" → "give up") counts as normalised.

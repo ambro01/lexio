@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { OPENROUTER_API_KEY } from "astro:env/server";
+import { OPENROUTER_API_KEY, OPENROUTER_BASE_URL } from "astro:env/server";
 import { z } from "zod";
 import { isAiModelId } from "@/lib/ai/models";
 import { MAX_INPUT_CHARS, MAX_INPUT_WORDS, validateInput } from "@/lib/ai/proposals";
@@ -84,7 +84,13 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
 
   const started = Date.now();
   try {
-    const result = await generateLessonProposals({ text: input.text, model, apiKey: OPENROUTER_API_KEY, client });
+    const result = await generateLessonProposals({
+      text: input.text,
+      model,
+      apiKey: OPENROUTER_API_KEY,
+      baseUrl: OPENROUTER_BASE_URL,
+      client,
+    });
     logGeneration({
       status: 200,
       model: result.model,
